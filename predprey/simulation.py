@@ -213,6 +213,16 @@ def create_predator(pos, cluster, heading, p, rng, up=None):
     return x, u
 
 
+def confusion_count(prey, pred_x, pred_u, targets, radius):
+    """Number of prey in front of the predator within radius of each target, the target included.
+
+    A_NV of Eq 3 of Olson et al. (2013): the predator sees all the prey in front of it, not only
+    its Voronoi neighbours (no occlusion). The targets must be in front of the predator.
+    """
+    visible = prey[(prey - pred_x) @ pred_u > 0]
+    return cKDTree(visible).query_ball_point(targets, radius, return_length=True)
+
+
 def polarization(u):
     """Norm of the mean heading: 1 for a fully aligned school, about 0 for a disordered one."""
     return norm(u.mean(axis=0))
@@ -340,7 +350,15 @@ def attack(pos, u, alg, cluster, pred_x, pred_u, p, rng, record=True, surface=No
             * p.kill_rate
             * p.dt
         )
-        caught = rng.random(len(nn)) < p_catch
+        p_success = p_catch
+        if p.confusion_range > 0 and in_reach.any():
+            # confusion (issue #11): many prey around the target lower the chance of a catch.
+            # It changes the catch only; the predator still heads for the prey of p_catch
+            p_success = p_catch.copy()
+            p_success[in_reach] /= confusion_count(
+                P, pred_x, pred_u, P[nn[in_reach]], p.confusion_range
+            )
+        caught = rng.random(len(nn)) < p_success
 
         # predator: approach a cluster, then hunt the prey it can catch (C++: MovePredator)
         close = d <= p.pred_circle_radius

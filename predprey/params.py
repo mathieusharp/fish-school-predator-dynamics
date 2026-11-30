@@ -44,6 +44,10 @@ class Params:
     pred_memory: float = 1.0  # C++: pred_memo_t, time over which the school heading is averaged
     kill_range: float = 3.0
     kill_rate: float = 1.0
+    # confusion (issue #11), after Eq 3 of Olson et al. (2013). 0: original predator. Otherwise
+    # the catch probability of a prey is divided by the number of prey in front of the predator
+    # within this distance of it, the prey itself included
+    confusion_range: float = 0.0
 
     # surface (3D only, issue #14)
     surface: bool = False  # sea surface above the school during the attack

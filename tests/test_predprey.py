@@ -20,6 +20,7 @@ from predprey.params import Params
 from predprey.simulation import (
     alignment_strengths,
     attack,
+    confusion_count,
     create_predator,
     iid,
     init_school,
@@ -325,6 +326,32 @@ def test_catch_probability_is_shared_between_prey_in_reach():
     rate_two = sum(len(one_attack_step(two, p, s)) for s in range(trials)) / (2 * trials)
     assert abs(rate_one - 0.5) < 0.04
     assert abs(rate_two - 0.25) < 0.04  # shared: half the chance each
+
+
+def test_confusion_count():
+    pred_x, pred_u = np.zeros(2), np.array([1.0, 0.0])
+    prey = np.array([[1.0, 0.0], [2.0, 0.5], [1.0, 3.0], [-0.5, 0.0], [10.0, 0.0]])
+    # target (1, 0): itself and (2, 0.5) within 2; (1, 3) too far; (-0.5, 0) close but behind
+    assert list(confusion_count(prey, pred_x, pred_u, prey[[0, 4]], 2.0)) == [2, 1]
+    assert confusion_count(prey, pred_x, pred_u, prey[[0]], 3.5)[0] == 3
+
+
+def test_confusion_divides_the_catch_probability():
+    # one prey at d = 1: probability 0.5 without confusion (see the test above)
+    p = Params()
+    p = replace(p, kill_rate=0.75 / p.dt)
+    one = np.array([[1.0, 0.0]])
+    # a second prey in front, out of reach of the predator but 2.5 from the target
+    pair = np.array([[1.0, 0.0], [p.kill_range + 0.5, 0.0]])
+    trials = 2000
+
+    def rate(prey, q):
+        return sum(0 in one_attack_step(prey, q, s) for s in range(trials)) / trials
+
+    assert abs(rate(pair, p) - 0.5) < 0.04  # without confusion the second prey changes nothing
+    assert abs(rate(one, replace(p, confusion_range=3.0)) - 0.5) < 0.04  # alone: not confused
+    assert abs(rate(pair, replace(p, confusion_range=3.0)) - 0.25) < 0.04  # A = 2
+    assert abs(rate(pair, replace(p, confusion_range=2.0)) - 0.5) < 0.04  # second prey too far
 
 
 def test_nn_distance():
