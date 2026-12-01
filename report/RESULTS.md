@@ -173,6 +173,35 @@ Same protocol as the 2D sweep (Table S1, D = 0.5, control school), in 3D: `data/
 - **No clear effect of the surface**, for either attack direction: capture rate and escape ratio within error bars of the sweep without surface at almost every point; polarization unchanged.
 - Lowest capture rate at 2.5 from below (0.104 ± 0.007), near the transition; with a horizontal attack the curve is flat between 0.5 and 3 (0.107–0.112) and higher at both ends (0.121 at 0, 0.126 at 4). With 20 runs neither dip is significant on its own.
 
+### Confused predator in 2D (#11)
+
+**Rule** (`confusion_range` in `Params`, after Eq 3 of Olson et al. 2013, P_capture = 1/A_NV). The catch probability of each prey in reach (unchanged otherwise) is divided by A, the number of prey in front of the predator within `confusion_range` of that prey, the prey itself included. A counts all the prey in front, not only the Voronoi neighbours, and ignores occlusion. Only the catch changes: the predator still heads for the prey weighted by their unconfused catch probability, so that one thing changes at a time. The control school is attacked by the same confused predator. `confusion_range = 0` (default) is the original predator. Demšar et al. (2015) could not be read (paywall), so the rule follows Olson et al. only.
+
+**Sweeps.** Same protocol and seeds as the 2D sweep (Table S1, D = 0.5, μ_alg 0 to 1.6 by 0.1, 40 runs, control school):
+
+- `data/confusion_r1.jsonl`: radius 1 (= preferred distance r_d), `confusion_range=1.0`. 10.6 captures per run (19.6 for the original predator).
+- `data/confusion_r3.jsonl`: radius 3 (= catch radius), `confusion_range=3.0 kill_rate=1.0`. With the attack rate of Table S1 only 2–5 captures were left per run, too few to measure, so the attack rate γ_a is 3 times higher (1 instead of 1/3). It sets the level of captures; the comparison is made on the shape (capture rate divided by its mean) and on R_esc, a ratio. 6.6 captures per run, still noisier than the other sweeps.
+
+Commands: `python3 -m scripts.sweep_alignment OUT.jsonl 0:1.6:0.1 40 2 confusion_range=1.0` (and `confusion_range=3.0 kill_rate=1.0`). Figure `figures/confusion.png`: `python3 -m scripts.plot_sweeps --relative figures/confusion.png "original=data/sweep_control.jsonl" "confused, radius 1=data/confusion_r1.jsonl" "confused, radius 3, 3x attack rate=data/confusion_r3.jsonl"`. Code: the simulation code of 9241a40 for both (lines recorded as `281b158-dirty` for radius 1 and `9241a40-dirty` for radius 3: the sweeps were started before the commits, with the same simulation code). Polarization is identical to the original sweep at every point (same seeds, confusion only acts during the attack).
+
+Pooled capture rates (Welch tests between groups of runs), disordered side μ_alg 0–0.5, transition 0.8–1.1, ordered side 1.3–1.6:
+
+| Predator | disordered | transition | ordered | transition vs disordered | transition vs ordered | lowest point | R(γc, NND) over points |
+|---|---|---|---|---|---|---|---|
+| original | 0.170 ± 0.002 | 0.152 ± 0.003 | 0.171 ± 0.003 | 10.4 % lower, p < 10⁻⁵ | 11.1 % lower, p < 10⁻⁴ | 0.8 | −0.70 |
+| confused, radius 1 | 0.091 ± 0.002 | 0.084 ± 0.002 | 0.087 ± 0.002 | 8.5 % lower, p = 0.006 | 4.2 % lower, p = 0.23 | 1.0 | −0.05 |
+| confused, radius 3 (γ_a × 3) | 0.057 ± 0.001 | 0.057 ± 0.002 | 0.049 ± 0.002 | 1.0 % lower, p = 0.81 | 15.6 % **higher**, p = 0.003 | 1.6 | +0.77 |
+
+(R with the inter-individual distance IID: −0.80, −0.19, +0.70.)
+
+- **The larger the confusion radius, the more the protection moves from the transition to the ordered phase**, as expected in report 1 (ordered schools are the densest: nearest-neighbour distance 0.66 at μ_alg 1.5 against 0.73–0.76 below the transition).
+- **Radius 1:** the group optimum is still there, shifted from 0.8 to 1.0 and shallower; the ordered side catches up with the transition (difference no longer significant).
+- **Radius 3:** no optimum at the transition any more; the fewest captures are in the ordered phase (1.2–1.6), 15.6 % below the transition.
+- **The link between spacing and captures reverses:** looser schools were caught less by the original predator (R = −0.70 with NND); against the confused predator with radius 3 they are caught more (R = +0.77). This supports the reading of report 1: on the ordered side the dip came from the school structure, and its sign depends on the predator.
+- **Escape ratio:** radius 1, higher than the original on the disordered side (0.14–0.21 against 0.00–0.11) and highest at the transition (0.32 ± 0.05 at 1.0); radius 3, 0.05–0.22 up to 0.9 and −0.09 to 0.11 from 1.1, so close to 0 in the ordered phase, but with errors of ± 0.06–0.09.
+
+**For the report.** The benefit of the transition depends on the predator: it holds against a weakly confused predator and disappears when confusion counts all the prey within the catch radius, where tight ordered schools are best. To quote with the caveats: one noise level (D = 0.5), confusion rule of Olson et al. adapted to a continuous catch probability, attack rate tripled for radius 3.
+
 ## To do
 
 - **Optional:** information transfer of Fig 2B; effect of the neighbour counter (#2).
