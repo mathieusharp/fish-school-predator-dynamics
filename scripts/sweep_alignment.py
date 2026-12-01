@@ -9,8 +9,9 @@ and are spread over all cores. One JSON line is appended to OUT.jsonl per run, s
 interrupted sweep can be restarted with the same command: finished runs are skipped.
 Run i of every alignment strength uses seed i. dim is 2 (default) or 3 (issue #10).
 Each line also records the commit of the code ("-dirty" if predprey/ or scripts/ were modified).
-NAME=VALUE sets other fields of Params (VALUE in JSON: 2.5, true, false), for example
-surface=true pred_below=true; they are saved in each line. Use one OUT.jsonl per setting.
+NAME=VALUE sets other fields of Params (VALUE in JSON: 2.5, true, false), table S1 values
+included, for example surface=true pred_below=true or kill_rate=1; they are saved in each line.
+Use one OUT.jsonl per setting.
 
 Each run also attacks a non-fleeing copy of the school (control school, issue #4), which
 gives the escape ratio of Fig 2D, and records the structure of the school when the predator
@@ -58,7 +59,7 @@ def run(args):
     """args: (alg_strength, seed, dim) or (alg_strength, seed, dim, other Params values)."""
     alg, seed, dim, *extra = args
     extra = extra[0] if extra else {}
-    p = Params(dim=dim, alg_strength=alg, control=True, **TABLE_S1, **extra)
+    p = Params(dim=dim, alg_strength=alg, control=True, **{**TABLE_S1, **extra})  # extra wins
     r = simulate(p, seed=seed)
     return {
         **extra,

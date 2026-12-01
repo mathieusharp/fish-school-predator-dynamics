@@ -1,12 +1,14 @@
 """Figure comparing several alignment sweeps, e.g. without surface, with surface, attack from below.
 
 Usage, from the repository root:
-    python3 -m scripts.plot_sweeps OUT.png LABEL=SWEEP.jsonl [LABEL=SWEEP.jsonl ...]
+    python3 -m scripts.plot_sweeps [--relative] OUT.png LABEL=SWEEP.jsonl [LABEL=SWEEP.jsonl ...]
 
 Each SWEEP.jsonl is written by scripts/sweep_alignment.py. The figure shows, against alignment
 strength, the capture rate (mean +- standard error), the escape ratio R_esc (bootstrap over
 runs, only for sweeps with the control school) and the polarization when the predator appears.
-A table of the same numbers is printed.
+A table of the same numbers is printed. With --relative, each capture rate curve is divided by
+its mean over the alignment strengths, to compare the shapes of sweeps whose levels differ (for
+example the confused predator of issue #11, which catches about half as many prey).
 """
 
 import sys
@@ -23,8 +25,12 @@ from scripts.plot_sweep import INK, MUTED, SURFACE, escape_ratio, load, style  #
 COLORS = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7"]
 
 if __name__ == "__main__":
-    out = sys.argv[1]
-    sweeps = [arg.split("=", 1) for arg in sys.argv[2:]]
+    args = sys.argv[1:]
+    relative = args[0] == "--relative"
+    if relative:
+        args = args[1:]
+    out = args[0]
+    sweeps = [arg.split("=", 1) for arg in args[1:]]
     fig, axes = plt.subplots(3, 1, figsize=(6.5, 8.5), sharex=True, facecolor=SURFACE)
     for (label, path), color in zip(sweeps, COLORS, strict=False):
         data = load(path)
@@ -33,7 +39,10 @@ if __name__ == "__main__":
         pol = [np.array(data["polarization_start"][a]) for a in algs]
         mean = np.array([r.mean() for r in rate])
         se = np.array([r.std(ddof=1) / np.sqrt(len(r)) for r in rate])
-        axes[0].errorbar(algs, mean, se, color=color, marker="o", ms=4, capsize=2, label=label)
+        scale = mean.mean() if relative else 1.0
+        axes[0].errorbar(
+            algs, mean / scale, se / scale, color=color, marker="o", ms=4, capsize=2, label=label
+        )
         axes[2].plot(algs, [p.mean() for p in pol], color=color, marker="o", ms=4)
         print(
             f"\n{label} ({path})\nalg   | runs | capture rate      | R_esc           | polarization"
@@ -50,7 +59,9 @@ if __name__ == "__main__":
             esc = np.array(esc)
             axes[1].errorbar(algs, esc[:, 0], esc[:, 1], color=color, marker="o", ms=4, capsize=2)
         print(f"lowest capture rate at {algs[np.argmin(mean)]}")
-    style(axes[0], "capture rate γc")
+    style(axes[0], "γc / mean over μ_alg" if relative else "capture rate γc")
+    if relative:
+        axes[0].axhline(1, color=INK, lw=0.8)
     style(axes[1], "escape ratio R_esc")
     style(axes[2], "polarization Φ")
     axes[1].axhline(0, color=INK, lw=0.8)
