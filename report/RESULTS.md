@@ -155,7 +155,14 @@ The animation of the README (`docs/run.gif`) uses the default parameters of the 
 
 Same protocol as the 2D sweep (Table S1, D = 0.5, control school), in 3D: `data/sweep_3d.jsonl`, 40 runs for each μ_alg from 0 to 4 by 0.25 (`python3 -m scripts.sweep_alignment OUT.jsonl 0:4:0.25 40 3`); figure `figures/sweep_3d.png` (`python3 -m scripts.plot_sweep data/sweep_3d.jsonl figures/sweep_3d.png`). The first 340 runs (seeds 0–19) were made with the simulation code of 5b09b19 and have no `commit` field; the others record theirs. Both versions give bit-identical runs (checked for d66e1fc and c328049).
 
-- **Transition further right in 3D:** susceptibility maximum at μ_alg = 1.75 (2D: 0.9); polarization from 0.05 to 0.81. Likely cause: in 3D each prey averages over about 15 Voronoi neighbours, while the C++ counter used in 2D counts only part of them (#2), which makes alignment stronger. To check.
+- **Transition further right in 3D:** susceptibility maximum at μ_alg = 1.75 (2D: 0.9); polarization from 0.05 to 0.81. **Cause, measured (#2):** the C++ counter used in 2D is increased for only one end of each Voronoi edge, while the force acts on both ends, so the social forces (alignment included) are exactly doubled; in 3D the full neighbour count is used (the paper's version) and they are not. Equilibrated school of 400 prey, mean over 2 seeds, same values after 25 and 50 time units of equilibration:
+
+  | | Voronoi neighbours | divisor | inflation |
+  |---|---|---|---|
+  | 2D, μ_alg 0.9 | 5.9 | 2.95 | 2.00 × |
+  | 3D, μ_alg 1.75 | 14.1 | 14.10 | 1.00 × |
+
+  The 3D transition is then expected at about twice the 2D one: 0.9 × 2 = 1.8, against 1.75 measured. **It is therefore not an effect of the third dimension.** When a 2D and a 3D curve are compared, the 2D alignment is effectively doubled: compare at 2 μ_alg. The 2D rule is kept on purpose, it is what validates the reimplementation against the C++ code and all 2D sweeps use it.
 - **Group optimum still there, shallower:** capture rate 0.107 at the transition (μ_alg 1.75–2.25, pooled) against 0.118 on the disordered side (0–0.5; 9.5 % lower, Welch p = 0.003) and 0.120 on the ordered side (3.5–4; 10.8 % lower, p = 0.001). Lowest single point at 2.25 (0.103 ± 0.004).
 - **Escape ratio peaks at the transition** (0.34 ± 0.03 at 2.25), unlike 2D where it has no peak. The control school is caught more often when ordered (γc,NF 0.14 → 0.17).
 - **Spacing no longer explains captures:** correlation between capture rate and nearest-neighbour distance R = −0.15 over the points (2D: the dip on the ordered side came from the looser school).
