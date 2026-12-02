@@ -16,7 +16,7 @@ The paper simulates a 2D school of 400 fish attacked by one predator.
 
 <p align="center"><img src="docs/run.gif" alt="A predator (red) attacking a school of 400 prey"></p>
 
-*One run of our Python model with the default parameters of the C++ code (alignment strength 2, ordered school, seed 1), made with `mkdir -p results && python3 -m scripts.animate` (writes `results/run.gif`).*
+*One run of our Python model with the default parameters of the C++ code (alignment strength 2, ordered school, seed 1), made with `python3 -m scripts.animate` (see [Animation](#animation); the same script runs in 3D).*
 
 ## Research question
 
@@ -101,6 +101,18 @@ Install (Python ≥ 3.10), from the repository root:
 pip install -e ".[dev]"   # numpy, scipy, matplotlib; pytest and ruff for development
 pytest                    # optional: run the tests
 ```
+
+## Animation
+
+One attack, prey as black arrows and the predator in red, caught prey disappear. Each command writes a GIF and an mp4 (1280x720, 30 fps) and takes a few minutes.
+
+```bash
+mkdir -p results
+python3 -m scripts.animate     # 2D, writes results/run.gif and results/run.mp4
+python3 -m scripts.animate 3   # 3D, writes results/run_3d.gif and results/run_3d.mp4
+```
+
+The dimension is the only argument and defaults to 2. In 3D the three axes keep the same scale, so a distance is the same length whichever way it points, and the camera turns slowly around the school to show the depth.
 
 ## Reproducing the group optimum
 
