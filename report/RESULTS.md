@@ -209,7 +209,27 @@ Pooled capture rates (Welch tests between groups of runs), disordered side μ_al
 
 **For the report.** The benefit of the transition depends on the predator: it holds against a weakly confused predator and disappears when confusion counts all the prey within the catch radius, where tight ordered schools are best. To quote with the caveats: one noise level (D = 0.5), confusion rule of Olson et al. adapted to a continuous catch probability, attack rate tripled for radius 3.
 
+### Confused predator in 3D (#10, #11)
+
+`data/confusion_3d_r1.jsonl`: same rule and same protocol as in 2D, in 3D, radius 1 (= preferred distance r_d), μ_alg 0 to 4 by 0.25, 40 runs, control school (`python3 -m scripts.sweep_alignment OUT.jsonl 0:4:0.25 40 3 confusion_range=1.0`). Reference: the 3D sweep without confusion, `data/sweep_3d.jsonl`, same seeds. Figure `figures/confusion_3d.png` and `.pdf` (`python3 -m scripts.plot_sweeps --relative OUT "original=data/sweep_3d.jsonl" "confused, radius 1=data/confusion_3d_r1.jsonl"`). Code 8cbdc4d for the first 540 runs and 2bc4723 for the last 140; the simulation code is identical between the two (only RESULTS.md and figures changed). 7.7 captures per run, against 13.7 without confusion. Radius 3 was not run in 3D: radius 1 is already enough to remove the optimum (below).
+
+Pooled capture rates (Welch tests), same groups as in 3D without confusion: disordered μ_alg 0–0.5, transition 1.75–2.25, ordered 3.5–4.
+
+| Predator (3D) | disordered | transition | ordered | transition vs disordered | transition vs ordered | lowest point | R(γc, NND) |
+|---|---|---|---|---|---|---|---|
+| original | 0.1178 ± 0.0027 | 0.1066 ± 0.0025 | 0.1195 ± 0.0029 | 9.5 % lower, p = 0.003 | 10.8 % lower, p = 0.0009 | 2.25 | −0.15 |
+| confused, radius 1 | 0.0686 ± 0.0021 | 0.0659 ± 0.0021 | 0.0608 ± 0.0021 | 3.9 % lower, p = 0.37 | 8.5 % **higher**, p = 0.086 | 3.0 | +0.73 |
+
+(R with the inter-individual distance IID: −0.32 and +0.70.)
+
+- **The group optimum disappears, and radius 1 is enough in 3D.** Neither difference with the transition stays significant (p = 0.37 and 0.086, against 0.003 and 0.0009 without confusion), and the lowest point moves to μ_alg 3.0. The ordered phase is now 8.5 % *below* the transition, but at p = 0.086 that reversal is only a trend, not an established result: the safe claim is that the optimum is gone, not that it has moved. In 2D the same radius left the optimum in place (shifted 0.8 → 1.0) and only radius 3 reversed it, there with p = 0.003.
+- **Why 3D amplifies confusion:** a prey has about 14 Voronoi neighbours in 3D against 6 in 2D (see the transition entry above), so the same confusion radius counts far more prey around the target. Radius 1 in 3D therefore acts like a larger radius in 2D.
+- **The spacing–captures link reverses, as in 2D:** R(γc, NND) goes from −0.15 without confusion to +0.73 with it. Dense ordered schools are now the best protected, which is what report 1 predicted.
+- **Escape ratio:** peak 0.20 at the transition (1.75), against 0.30 at 2.25 without confusion, and it collapses in the ordered phase (0.01 at 3.5 against 0.27). Fleeing no longer helps an ordered school against a confused predator.
+
+**For the report.** The 2D conclusion holds in 3D and is reached with a smaller confusion radius: the advantage of the transition is already gone at radius 1, where 2D still had it, because each prey has about twice as many neighbours in 3D. Whether the protection actually moves to the ordered phase is only a trend here (p = 0.086) and should be written as such. Same caveats as in 2D, plus: only radius 1 was run in 3D.
+
 ## To do
 
-- **Optional:** information transfer of Fig 2B; effect of the neighbour counter (#2).
+- **Optional:** information transfer of Fig 2B; 3D confusion at radius 3, which would turn the p = 0.086 trend into a test (radius 1 already removes the optimum); attack direction in 3D (#14, never run).
 - The PDF and LaTeX source of each report go in `report/` too (Moodle instructions).
