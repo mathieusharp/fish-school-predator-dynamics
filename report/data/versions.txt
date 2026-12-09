@@ -18,3 +18,11 @@ scipy==1.18.1
 tzdata==2026.6
 c3addae38a29d1d8f516c49a56b9399790da2ab0
 # iid_start added on 2026-11-10 by scripts/add_iid.py with the same packages; the schools found again are identical to those of the sweep (same polarization and nearest-neighbour distance in every run)
+
+# Report 2: Python packages on Mathieu's machine (2026-12-09), used for confusion_3d_r3.jsonl (commit 7a517bc) and scripts/neighbour_counts.py; Python 3.10.12, project dependencies only. The package versions of the other report 2 sweeps were not recorded; each line of their files records the commit of the code.
+contourpy==1.1.0
+h5py==3.16.0
+matplotlib==3.6.2
+numpy==1.23.3
+pillow==12.1.1
+scipy==1.10.1
