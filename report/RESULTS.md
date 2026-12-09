@@ -173,6 +173,12 @@ Same protocol as the 2D sweep (Table S1, D = 0.5, control school), in 3D: `data/
 
 - **No effect of the attack angle** on the first attack: time to first capture 5–10 and captures in the first 20 time units 2.4–4.0 for all angles, differences within about 2 standard errors and without trend. Over the whole attack (120 time units) no effect either. One sentence in the report at most, unless 3D shows something.
 
+### Attack direction in 3D (#14)
+
+`data/angle_3d.jsonl`: same protocol as in 2D, in 3D, μ_alg 0.5, 1.75 (transition), 3.5 × attack angle 0 (front) to 180° (behind) by 45° (±10° noise, on a random side perpendicular to the heading), 20 runs each (`python3 -m scripts.sweep_angle OUT.jsonl 0.5,1.75,3.5 0:180:45 20 3`); figure `figures/angle_3d.png` and `.pdf` (`python3 -m scripts.plot_angle data/angle_3d.jsonl figures/angle_3d.png`). Code 207a6b7.
+
+- **No effect of the attack angle, as in 2D:** time to first capture 6–13 and captures in the first 20 time units 1.7–3.4, without trend with the angle at any μ_alg; capture rate over the whole attack 0.102–0.128, within error bars. One outlier (μ_alg 0.5, front: first capture at 16.5 ± 2.4), isolated among 15 points. In the report: one sentence covering 2D and 3D.
+
 ### Surface (#14)
 
 3D, surface 2 units above the top of the school, μ_alg 0 to 4 by 0.5, 20 runs each, predator attacking horizontally (`data/surface_horiz.jsonl`, `surface=true`) or from below (`data/surface_below.jsonl`, `surface=true pred_below=true`), e.g. `python3 -m scripts.sweep_alignment OUT.jsonl 0:4:0.5 20 3 surface=true`. Figure `figures/surface.png` against the 3D sweep without surface (`python3 -m scripts.plot_sweeps OUT.png "no surface=data/sweep_3d.jsonl" "surface, horizontal=data/surface_horiz.jsonl" "surface, from below=data/surface_below.jsonl"`). Code 67c4da5, ae77905 and f366a61, same simulation code.
@@ -223,13 +229,30 @@ Pooled capture rates (Welch tests), same groups as in 3D without confusion: diso
 (R with the inter-individual distance IID: −0.32 and +0.70.)
 
 - **The group optimum disappears, and radius 1 is enough in 3D.** Neither difference with the transition stays significant (p = 0.37 and 0.086, against 0.003 and 0.0009 without confusion), and the lowest point moves to μ_alg 3.0. The ordered phase is now 8.5 % *below* the transition, but at p = 0.086 that reversal is only a trend, not an established result: the safe claim is that the optimum is gone, not that it has moved. In 2D the same radius left the optimum in place (shifted 0.8 → 1.0) and only radius 3 reversed it, there with p = 0.003.
-- **Why 3D amplifies confusion:** a prey has about 14 Voronoi neighbours in 3D against 6 in 2D (see the transition entry above), so the same confusion radius counts far more prey around the target. Radius 1 in 3D therefore acts like a larger radius in 2D.
+- **Why 3D amplifies confusion: the ordered phase is much denser than the transition in 3D, not because a prey has more neighbours.** Measured on equilibrated schools (Table S1, D = 0.5, end of equilibration, 3 seeds per point, largest cluster, all 400 prey): mean number of prey within radius r of a prey, itself included (confusion counts only the prey in front of the predator, so these are upper bounds).
+
+  | | disordered | transition | ordered | ordered / transition |
+  |---|---|---|---|---|
+  | 2D (μ_alg 0.3 / 0.9 / 1.5), r = 1 | 2.65 | 2.51 | 3.74 | 1.5 × |
+  | 3D (μ_alg 0.5 / 1.75 / 3.5), r = 1 | 2.44 | 2.56 | 5.85 | 2.3 × |
+  | 2D, r = 3 | 17.6 | 17.2 | 28.0 | 1.6 × |
+  | 3D, r = 3 | 37.3 | 37.3 | 95.9 | 2.6 × |
+
+  At radius 1 the disordered and transition schools have the same count in 2D and 3D (about 2.5): the 14 against 6 Voronoi neighbours do not fall within radius 1. What differs is the contrast: when the school orders, its nearest-neighbour distance drops by about 30 % in 3D (0.85 → 0.61, transition → ordered) against about 13 % in 2D (0.78 → 0.68, without the loose seed below), and a shorter spacing packs more prey into a ball than into a disc. So the confused predator is hindered far more by ordered schools in 3D, which removes the advantage of the transition at radius 1 already. One 2D seed at the transition (seed 2, NND 0.99) is looser than the others; the 2D transition values are noisy.
 - **The spacing–captures link reverses, as in 2D:** R(γc, NND) goes from −0.15 without confusion to +0.73 with it. Dense ordered schools are now the best protected, which is what report 1 predicted.
 - **Escape ratio:** peak 0.20 at the transition (1.75), against 0.30 at 2.25 without confusion, and it collapses in the ordered phase (0.01 at 3.5 against 0.27). Fleeing no longer helps an ordered school against a confused predator.
 
-**For the report.** The 2D conclusion holds in 3D and is reached with a smaller confusion radius: the advantage of the transition is already gone at radius 1, where 2D still had it, because each prey has about twice as many neighbours in 3D. Whether the protection actually moves to the ordered phase is only a trend here (p = 0.086) and should be written as such. Same caveats as in 2D, plus: only radius 1 was run in 3D.
+**For the report.** The 2D conclusion holds in 3D and is reached with a smaller confusion radius: the advantage of the transition is already gone at radius 1, where 2D still had it, because ordered schools are much denser than the transition in 3D (about 2.3 times more prey within radius 1, against 1.5 times in 2D; the count at the transition is the same in 2D and 3D). Whether the protection actually moves to the ordered phase is only a trend here (p = 0.086) and should be written as such. Same caveats as in 2D, plus: only radius 1 was run in 3D.
+
+## Points for the Discussion (report 2)
+
+- **Hypothesis of report 1 confirmed.** Report 1 expected that a confused predator would move the minimum towards the dense ordered phase, because on the ordered side the protection at the transition comes from the looser structure. It does: in 2D the minimum moves further with a larger radius, in 3D it is gone at radius 1, and the link between spacing and captures reverses in both (see the confusion entries above). The benefit of the transition depends on the predator.
+- **Attack direction: why no effect, unlike Bartashevich et al. (2024).** In their drone data (striped marlin against sardines, 104 attacks with a measured angle), attacks from the side were the most common, then from behind, then from the front; side attacks most often led to a fountain, and non-fountain escapes mostly followed attacks from behind. Their model, adapted from Klamser & Romanczuk and also in 2D, has prey that flee at an angle Δα to the predator's path; at the optimal Δα ≈ 30° predators get closest to prey when attacking from the side, and least close from behind. Our prey flee straight away from the predator (no flee angle), and our predator first heads for the centre of the school before choosing a target, so the direction it came from is probably soon lost. A flee angle would be needed to test their result. Note also that they measure the distance between predator and prey, not captures. Source: Commun. Biol. 7:1586, open access (PMC11603345).
+- **Surface: no explanation tested.** Their model is 2D because fountains happen mostly in a horizontal plane just below the surface; they do not model vertical attacks. Our surface and attack from below change nothing within error bars. One possibility, not checked: the prey flee sideways along the surface, which then does not trap them. Write it as a null result, not as an explanation.
+- **Interception set aside (#12, #13).** Announced in report 1, so the report must say why: pursuit predators among fish do not seem to intercept. Bluefish use deviated pursuit rather than parallel navigation (McHenry, Johansen, Soto, Free, Paley & Liao 2019, The pursuit strategy of predatory bluefish (*Pomatomus saltatrix*), Proc. R. Soc. B 286(1897):20182934, doi 10.1098/rspb.2018.2934; not yet in `references.bib`). The combination of both changes planned in report 1 falls with it.
+- **Limits.** One noise level (D = 0.5). Escape ratio still noisy with 40 runs per point (report 1 asked for more), and only 20 runs per point for attack direction and surface. Confusion rule of Olson et al. adapted to a continuous catch probability; attack rate tripled for radius 3 (comparison on shapes only). In 3D, only radius 1, and the move of the optimum to the ordered phase is a trend (p = 0.086). The 3D transition is not comparable at equal μ_alg with 2D (neighbour counter, see the 3D entry). Attacks from above, announced in report 1, were not run.
 
 ## To do
 
-- **Optional:** information transfer of Fig 2B; 3D confusion at radius 3, which would turn the p = 0.086 trend into a test (radius 1 already removes the optimum); attack direction in 3D (#14, never run).
+- **Optional:** information transfer of Fig 2B; 3D confusion at radius 3, which would turn the p = 0.086 trend into a test (radius 1 already removes the optimum).
 - The PDF and LaTeX source of each report go in `report/` too (Moodle instructions).
