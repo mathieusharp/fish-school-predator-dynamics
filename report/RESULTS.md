@@ -244,7 +244,7 @@ Pooled capture rates (Welch tests), same groups as in 3D without confusion: diso
 (R with the inter-individual distance IID: −0.32, +0.70 and −0.71.)
 
 - **Radius 1: the group optimum disappears, and radius 1 is enough in 3D.** Neither difference with the transition stays significant (p = 0.37 and 0.086, against 0.003 and 0.0009 without confusion), and the lowest point moves to μ_alg 3.0. The ordered phase is 8.5 % *below* the transition, but at p = 0.086 that reversal is a trend, not an established result: the safe claim is that the optimum is gone, not that it has moved. In 2D the same radius left the optimum in place (shifted 0.8 → 1.0) and only radius 3 reversed it, there with p = 0.003.
-- **Why 3D amplifies confusion: the ordered phase is much denser than the transition in 3D, not because a prey has more neighbours.** Measured on equilibrated schools (Table S1, D = 0.5, end of equilibration, 3 seeds per point, largest cluster, all 400 prey): mean number of prey within radius r of a prey, itself included (confusion counts only the prey in front of the predator, so these are upper bounds).
+- **Why 3D amplifies confusion: the ordered phase is much denser than the transition in 3D, not because a prey has more neighbours.** Measured on equilibrated schools (`python3 -m scripts.neighbour_counts`, code 7a517bc; Table S1, D = 0.5, end of equilibration, seeds 0–2, the same schools as runs 0–2 of the sweeps, largest cluster, all 400 prey): mean number of prey within radius r of a prey, itself included (confusion counts only the prey in front of the predator, so these are upper bounds).
 
   | | disordered | transition | ordered | ordered / transition |
   |---|---|---|---|---|
