@@ -7,6 +7,7 @@ Usage, from the repository root:
 dim is 2 (default) or 3 (issue #10). In 3D the files are results/run_3d.gif and .mp4.
 """
 
+import os
 import sys
 
 import matplotlib
@@ -111,5 +112,6 @@ def update(f):
 
 
 anim = FuncAnimation(fig, update, frames=n_frames)
+os.makedirs("results", exist_ok=True)
 anim.save(f"results/run{suffix}.gif", writer=PillowWriter(fps=15), dpi=40)
 anim.save(f"results/run{suffix}.mp4", writer=FFMpegWriter(fps=30))
