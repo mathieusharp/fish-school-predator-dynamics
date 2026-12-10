@@ -2,7 +2,8 @@
 
 Group project for the Collective Behaviour course at the Faculty of Computer and Information Science, University of Ljubljana (2026/27).
 
-**Report 1:** [`report/report.pdf`](report/report.pdf) (literature review, reimplementation, reproduction, plan).
+**Report 1:** [`report/report_1.pdf`](report/report_1.pdf) (literature review, reimplementation, reproduction, plan).
+**Report 2:** [`report/report.pdf`](report/report.pdf) (3D model, confused predator, attack direction and surface).
 
 ## Starting point
 
@@ -12,7 +13,7 @@ The paper simulates a 2D school of 400 fish attacked by one predator.
 
 - **Prey.** Each fish swims at constant speed. It keeps a preferred distance to its neighbours, aligns with them, and flees when the predator is close. The alignment strength sets the state of the school: low alignment gives a disordered swarm, high alignment a polarized school, and between the two there is an order–disorder transition.
 - **Predator.** It is twice as fast as the prey. It appears from an almost random direction, heads for the school, then for the prey in front of it, and catches prey with a probability that grows when it gets closer.
-- **Main results.** The predator catches the fewest fish when the school is at the transition, halfway between disordered and fully aligned. This is not because the school escapes better there, but because it is more spread out. When the alignment strength of each fish is left to evolve, the fish end up far in the ordered phase: the transition is best for the group, but evolution does not keep it there.
+- **Main results.** The predator catches the fewest fish when the school is at the transition between disorder and order. This is not because the school escapes better there, but because it is more spread out. When the alignment strength of each fish is left to evolve, the fish end up far in the ordered phase: the transition is best for the group, but evolution does not keep it there.
 
 <p align="center"><img src="docs/run.gif" alt="A predator (red) attacking a school of 400 prey"></p>
 
@@ -22,25 +23,25 @@ The paper simulates a 2D school of 400 fish attacked by one predator.
 
 Is the order–disorder transition still special when the agent that perturbs the school changes? The paper shows that a school at the transition is caught least by one simple predator. We ask two questions:
 
-1. Does this optimum hold for a more realistic predator, one that is confused by many prey or that intercepts its prey?
+1. Does this optimum hold for a more realistic predator, one that is confused by many prey, in 2D and in 3D? (Interception was set aside, see below.)
 2. Does the transition also make it easiest for a single shepherd to move the school without breaking it?
 
 We only change the agent and keep the prey rules of the paper.
 
 ## Approach
 
-Each step changes only the agent that perturbs the school. This agent only uses local information (what it can see around it). Every step uses the same sweep over the alignment strength (0 to 1.6, at least 40 runs per value), so the results can be compared directly. The predators are also tested on the control school of the paper, which does not flee.
+Each step changes only the agent that perturbs the school. This agent only uses local information (what it can see around it). Every step uses the same sweep over the alignment strength (0 to 1.6 in 2D, 0 to 4 in 3D, at least 40 runs per value), so the results can be compared directly. The predators are also tested on the control school of the paper, which does not flee.
 
 **1. Reproduction (report 1, done).** We rewrote the model in Python ([`predprey/`](predprey/)), checked it against the original C++ code, and reproduced the group optimum of the paper (Fig 2 at noise D = 0.5). See [Results so far](#results-so-far).
 
-**2. Improved predator: confusion, attack direction and surface (report 2).**
+**2. Improved predator: confusion, attack direction and surface (report 2, done).** See [Results so far](#results-so-far).
 
 Our reproduction shows two effects. On the ordered side of the transition, the low capture rate comes from the structure of the school (it is more spread out). On the disordered side, it comes from fleeing. Each change of the predator targets one of them. Both predators only use the prey they can see. Interception is set aside for now: fish pursuit predators do not seem to intercept (bluefish use deviated pure pursuit, [McHenry et al., 2019](https://doi.org/10.1098/rspb.2018.2934)).
 
 | Change | What the predator does | Effect targeted | Expected |
 |---|---|---|---|
 | **Confusion** ([Olson et al., 2013](https://doi.org/10.1098/rsif.2013.0305); [Demšar et al., 2015](https://doi.org/10.1016/j.ecolmodel.2015.02.018)) | Its chance of making a catch decreases when many prey are within a confusion radius, counted among all the prey it sees (not only its Voronoi neighbours). In the original model this chance does not depend on their number. | Structure | Confusion protects dense schools, and ordered schools are the densest, so the minimum should move towards the ordered phase. |
-| **Interception** | It heads for the predicted position of the prey it hunts (from their velocity) instead of their current position. | Fleeing | Fleeing prey are caught more easily, so the advantage of fleeing on the disordered side should shrink. |
+| **Interception** (set aside, [#12](https://github.com/mathieusharp/fish-school-predator-dynamics/issues/12)) | It heads for the predicted position of the prey it hunts (from their velocity) instead of their current position. | Fleeing | Not run: fish pursuit predators do not seem to intercept (see above). |
 
 - *Measure.* Capture rate and escape ratio against alignment strength, with the original predator as reference.
 - *3D.* The comparison is then made in three dimensions: headings become 3D unit vectors (the code already stores directions as vectors, not angles) and neighbours are computed with a 3D Voronoi diagram. We check whether the capture-rate minimum is still at the transition in 3D. We also vary the attack direction relative to the school heading (front, side, rear), in 2D and 3D: drone videos of marlins attacking sardines show that the escape of the school ("fountain effect") depends on it ([Bartashevich et al., 2024](https://doi.org/10.1038/s42003-024-07267-2)).
@@ -53,11 +54,11 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 - *Measure.* Fraction of the school that reaches the target, time needed, number of groups the school splits into, all against alignment strength. Comparison with the robot groups of Van Havermaet et al.
 - *Expected.* Near the transition the school responds strongly to a perturbation but stays in one group, so it may be the easiest to steer. A strongly ordered school may resist turning, and a disordered one may split.
 
-| Report | Date | Content | [Milestone](https://github.com/mathieusharp/fish-school-predator-dynamics/milestones) |
-|---|---|---|---|
-| 1 | 13 Nov 2026 | Literature review, Python reimplementation, validation against C++, reproduction of the group optimum | Report 1 |
-| 2 | 11 Dec 2026 | Confused predator, in 2D then 3D, attack direction and surface | Report 2 |
-| 3 | 8 Jan 2027 | Shepherd, final report, video | Report 3 (final) |
+| Report | Date | Content | Status | [Milestone](https://github.com/mathieusharp/fish-school-predator-dynamics/milestones) |
+|---|---|---|---|---|
+| 1 | 13 Nov 2026 | Literature review, Python reimplementation, validation against C++, reproduction of the group optimum | Done | Report 1 |
+| 2 | 11 Dec 2026 | Confused predator, in 2D then 3D, attack direction and surface | Done (interception set aside) | Report 2 |
+| 3 | 8 Jan 2027 | Shepherd, final report, video | Next | Report 3 (final) |
 
 ## Background
 
@@ -68,15 +69,18 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 | Klamser & Romanczuk (2021) | Starting model and results |
 | Bartashevich et al. (2024) | Real attack directions of marlins on sardines: attack direction of our 3D predator |
 | Demšar et al. (2015), Olson et al. (2013) | Predator confusion and composite hunting tactics: basis of our confused predator |
+| McHenry et al. (2019) | Bluefish use deviated pursuit, not interception: why the intercepting predator was set aside |
 | Strömbom et al. (2014) | Single shepherd for sheep: basis of our shepherd |
 | Van Havermaet et al. (2023, 2024) | Many robots that guide a herd or a fish school: comparison for our shepherd |
 | Shibayama & Kawashima (2026) | One virtual agent that guides a few real fish: the closest single-agent work |
 
-Full references are in the [report](report/report.pdf).
+Full references are in the reports ([1](report/report_1.pdf), [2](report/report.pdf)).
 
 ## Results so far
 
-Alignment sweep, 17 alignment strengths × 40 runs, parameters of Table S1 of the paper ([`report/RESULTS.md`](report/RESULTS.md) has all numbers).
+All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](report/RESULTS.md).
+
+**Report 1: reproduction in 2D.** Alignment sweep, 17 alignment strengths × 40 runs, parameters of Table S1 of the paper ([`report/RESULTS.md`](report/RESULTS.md) has all numbers).
 
 ![Order transition and predation against alignment strength](report/figures/sweep.png)
 
@@ -84,6 +88,15 @@ Alignment sweep, 17 alignment strengths × 40 runs, parameters of Table S1 of th
 - The capture rate is lowest at the transition: for alignment strengths 0.8–1.0 it is about 13 % lower than in the disordered (0–0.2) and in the ordered (1.4–1.6) phase (Welch t-tests, p < 1e-4).
 - Fleeing helps on average (escape ratio about 0.1), but the escape ratio has no peak at the transition, as in the paper. With the control school we see that on the ordered side the dip comes mostly from the structure of the school, and on the disordered side mostly from fleeing.
 - The original C++ code gives the same mean capture rate (0.161 against 0.163 for Python). Both are about 1.8 × the level of the paper's Fig 2C, with the same shape. Unlike the paper's, our escape ratio stops increasing in the ordered phase (noisy with 40 runs).
+
+**Report 2: 3D, confused predator, attack direction and surface.**
+
+![Confused predator in 2D (left) and 3D (right)](report/figures/confusion.png)
+
+- **3D.** The capture rate is still lowest at the transition, about 10 % lower than in the disordered and the ordered phase (p ≤ 0.003). The transition is at alignment strength 1.75 instead of 0.8–0.9. This is not an effect of the third dimension: the 2D code, like the C++ code, counts only one end of each Voronoi edge and so doubles the social forces ([#2](https://github.com/mathieusharp/fish-school-predator-dynamics/issues/2)), so 2D and 3D must be compared at twice the 2D value.
+- **Confused predator.** Its catch probability is divided by the number of prey near its target (Olson et al., 2013). As expected, the protection moves from the transition towards the dense ordered phase. In 2D this needs a large confusion radius (radius 3: ordered phase 15.6 % below the transition, p = 0.003). In 3D a radius of 1 is already enough, because ordered schools are much denser in 3D: the ordered side catches up with the transition (p = 0.13), and the optimum is weakened but not removed (transition 6 % below the disordered phase, p = 0.052, 240 runs per group).
+- **Limit of the rule.** At radius 3 in 3D the disordered phase is caught least. With 25 to 35 prey around each target, the predator always finds poorly surrounded ones, so the rule no longer separates the phases. We report it as a limit of the confusion rule, not as a result on fish.
+- **Attack direction and surface.** No effect, in 2D and in 3D.
 
 ## Repository
 
@@ -93,7 +106,7 @@ Alignment sweep, 17 alignment strengths × 40 runs, parameters of Table S1 of th
 | `scripts/` | Sweeps, comparison with the C++ code, figures, animation |
 | `tests/` | Unit tests (`pytest`) |
 | `docs/` | GIF of the README |
-| `report/` | Report source and PDF, sweep data, figures, numbers ([`RESULTS.md`](report/RESULTS.md)) |
+| `report/` | Report source and PDF (report 1 frozen in `report_1.pdf`), sweep data (`data/`), figures, numbers ([`RESULTS.md`](report/RESULTS.md)) |
 
 Install (Python ≥ 3.10), from the repository root:
 
@@ -102,12 +115,13 @@ pip install -e ".[dev]"   # numpy, scipy, matplotlib; pytest and ruff for develo
 pytest                    # optional: run the tests
 ```
 
+The tests run in the CI on Python 3.10 and 3.14. The exact package versions used for the report figures are in [`report/data/versions.txt`](report/data/versions.txt). Every result line records its seed and the commit of the code, so any run can be replayed.
+
 ## Animation
 
-One attack, prey as black arrows and the predator in red, caught prey disappear. Each command writes a GIF and an mp4 (1280x720, 30 fps) and takes a few minutes.
+One attack, prey as black arrows and the predator in red, caught prey disappear. Each command writes a GIF and an mp4 (1280x720, 30 fps) and takes a few minutes. The mp4 needs [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg` or `sudo apt install ffmpeg`).
 
 ```bash
-mkdir -p results
 python3 -m scripts.animate     # 2D, writes results/run.gif and results/run.mp4
 python3 -m scripts.animate 3   # 3D, writes results/run_3d.gif and results/run_3d.mp4
 ```
@@ -124,6 +138,17 @@ python3 -m scripts.plot_sweep results/sweep_control.jsonl results/sweep_control.
 ```
 
 The sweep used in the reports, its figures and the numbers to quote are in [`report/RESULTS.md`](report/RESULTS.md) (`python3 -m scripts.report_figures --snapshots` redraws them, about 1 min).
+
+The sweeps of report 2 use the same script, with the dimension as fourth argument and other parameters as `NAME=VALUE` (saved in each result line). Same seeds as above, so the schools are the same with and without confusion:
+
+```bash
+python3 -m scripts.sweep_alignment results/sweep_3d.jsonl 0:4:0.25 40 3                                            # 3D
+python3 -m scripts.sweep_alignment results/confusion_r1.jsonl 0:1.6:0.1 40 2 confusion_range=1.0                   # confused predator, 2D (radius 3: confusion_range=3.0 kill_rate=1.0)
+python3 -m scripts.sweep_alignment results/confusion_3d_r1.jsonl 0:4:0.25 40 3 confusion_range=1.0                 # confused predator, 3D
+python3 -m scripts.sweep_angle results/angle_3d.jsonl 0.5,1.75,3.5 0:180:45 20 3                                   # attack direction (2D: 0.3,0.9,2 ... 2)
+python3 -m scripts.sweep_alignment results/surface_horiz.jsonl 0:4:0.5 20 3 surface=true                          # surface (from below: add pred_below=true)
+python3 -m scripts.plot_sweeps --relative results/confusion.png "original=report/data/sweep_control.jsonl" "radius 1=results/confusion_r1.jsonl"
+```
 
 ## Running the original C++ code
 
