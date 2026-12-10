@@ -22,6 +22,7 @@
 \DefineJournalException{Journal of the Royal Society Interface}{J. R. Soc. Interface}
 \DefineJournalException{Royal Society Open Science}{R. Soc. Open Sci.}
 \DefineJournalException{Scientific Reports}{Sci. Rep.}
+\DefineJournalException{Proceedings of the Royal Society B}{Proc. R. Soc. B}
 \begin{document}
 
 \title{From hunter to shepherd: does the optimal alignment of a fish school depend on the agent that perturbs it?}
@@ -32,17 +33,17 @@
 \begin{abstract}
 Fish schools under attack are thought to benefit from being close to the transition between
 disordered and ordered motion. Klamser and Romanczuk showed with a predator--prey model that schools
-are indeed caught least there. According to them, the reason is mainly the looser structure of the school, not a better
-collective response. This project asks whether this optimum still holds when the school faces a
-different agent: first a more realistic predator, then a shepherd that tries to move the school
-instead of catching prey. In this first report, models of collective motion, predation and
-shepherding are reviewed. The model of Klamser and Romanczuk is reimplemented in Python and validated
-against the original code, and the minimum of the capture rate at the transition is reproduced (about 13\% fewer captures).
-The next reports will test whether this minimum stays at the transition for a predator that is confused by many
-prey or that intercepts its target, in 2D and 3D, and whether the transition also helps a shepherd.
+are indeed caught least there, mainly because of the looser structure of the school. This project asks
+whether this optimum still holds when the school faces a different agent: first a more realistic
+predator, then a shepherd that tries to move the school instead of catching prey. After reproducing this result in a
+first report, the model is extended to three dimensions and
+the predator is made confused by many prey. In 3D without confusion, the minimum is still at the transition (about
+10\% fewer captures). A confused predator weakens it in 2D and 3D: dense ordered schools catch up with the
+transition, and in 3D a small confusion radius is already enough. The direction of the attack and a sea surface
+change nothing. The benefit of the transition therefore depends on the predator.
 \end{abstract}
 
-\dates{Faculty of Computer and Information Science, University of Ljubljana. First report, November 13, 2026}
+\dates{Faculty of Computer and Information Science, University of Ljubljana. Second report, December 11, 2026}
 
 \maketitle
 \thispagestyle{firststyle}
@@ -51,110 +52,97 @@ prey or that intercepts its target, in 2D and 3D, and whether the transition als
 \section*{Introduction}
 
 When a predator attacks a fish school, the prey do not react independently. They turn, split and
-regroup together, so the predator has to deal with a moving target that keeps changing shape. One
-explanation of how such groups process information is the criticality hypothesis: living groups would
-operate close to a phase transition, where their response to perturbations is largest~\cite{mora2011,munoz2018}.
-For moving groups, the transition of interest is the one between a disordered swarm and an ordered,
-polarized school. It appears in models of self-propelled particles when alignment becomes stronger
-than noise~\cite{vicsek1995,couzin2002}.
+regroup together. One explanation of how such groups process information is the criticality hypothesis:
+living groups would operate close to a phase transition, where their response to perturbations is
+largest~\cite{mora2011,munoz2018}. For moving groups, the transition of interest is the one between a
+disordered swarm and an ordered, polarized school~\cite{vicsek1995,couzin2002}.
 
 Klamser and Romanczuk~\cite{klamser2021} tested this hypothesis with a model in which a single
 predator attacks a school of 400 prey. The capture rate is lowest near the order--disorder
-transition, but not for the reason the hypothesis gives. They compared the attacked school with an
-identical school that does not flee. The fraction of prey saved by fleeing keeps increasing with
-alignment and has no peak at the transition. The advantage of the critical school therefore comes
-from its spatial structure, which is looser, and not from a better collective response. They also
-let the alignment strength evolve. Each prey survives better by aligning more, so the population ends
-up far in the ordered phase: the transition is best for the group, but evolution does not keep it
-there.
+transition, but not for the reason the hypothesis gives. An identical school that does not flee is also
+caught least there, so the advantage comes mostly from the looser spatial structure of the school, not from
+a better collective response. The first report reproduced this result with a Python reimplementation,
+validated against the original C++ code. On the ordered side of the transition the dip comes mostly from the
+structure of the school, and on the disordered side mostly from fleeing.
 
-These results are obtained with one specific predator. It swims twice as fast as the prey, heads for
-a weighted center of the prey in front of it, and always follows the same rule. Real predators choose the direction of their attack (marlins most often attack sardines from the
-side~\cite{bartashevich2024}), combine tactics such as splitting a school
-before isolating a prey~\cite{demsar2015}, and get confused when many prey move around
-them~\cite{olson2013}. Would a different predator change which alignment protects a school best? The opposite question is
-also open. The high
-responsiveness at criticality does not explain the low capture rate, but it could be useful for an
-agent that wants to steer a school without breaking it, like a sheepdog with a flock~\cite{strombom2014}
-or a group of robots with fish, to lead them away from dangers or along a given
-path~\cite{vanhavermaet2023,vanhavermaet2024}.
-
-The question is therefore whether the benefit of being near the order--disorder transition depends
-on the agent that perturbs the school: does the transition still protect the school from a more realistic predator, and does it make the school easier for a shepherd to move? The project has three steps: reproduce the model of Klamser and Romanczuk,
-make the predator confused by many prey or able to intercept its prey, in 2D and then 3D, then turn the predator into a shepherd that moves
-the school without breaking it. This first report
-reviews existing models, presents the reimplementation and the reproduced result, and describes the
-next steps.
+These results are obtained with one specific predator, in two dimensions. Real predators get confused when
+many prey move around them~\cite{olson2013,demsar2015} and choose the direction of their
+attack~\cite{bartashevich2024}, and real schools are three-dimensional. The question of this project is
+whether the benefit of being near the transition depends on the agent that perturbs the school. This second
+report tests it for a more realistic predator. It extends the model to 3D, makes the predator confused by many
+prey, and varies the direction of the attack and the presence of a sea surface. On the ordered side the
+protection comes from the looser structure, so a confused predator is expected to move the minimum towards the
+dense ordered phase. The final report will turn
+the predator into a shepherd~\cite{strombom2014,vanhavermaet2024}.
 
 \section*{Related work}
 
-\paragraph*{Collective motion and criticality}
-Vicsek et al.~\cite{vicsek1995} showed that self-propelled particles that align with their neighbors
-have a phase transition. Below a critical noise level the group moves in a common direction; above
-it, the motion is disordered. Couzin et al.~\cite{couzin2002} added short-range repulsion and
-long-range attraction, and obtained the main collective states seen in nature: swarm, milling and
-parallel motion. Statistical models fitted to real data, from neurons to bird flocks, seem to be close
-to a critical point. This led to the hypothesis that biological systems are tuned to
-criticality~\cite{mora2011}. Mu\~noz~\cite{munoz2018} reviews the arguments for it, mainly a maximal
-sensitivity to stimuli and a large range of possible behaviors, and notes that the evidence is still
-indirect.
-
-\paragraph*{Predator--prey models}
-Klamser and Romanczuk~\cite{klamser2021} combine a Vicsek-like school with a pursuing predator, and
-evolve the alignment strength of the prey with an evolutionary algorithm. Other studies focus on the predator itself. Dem\v{s}ar et al.~\cite{demsar2015}
-evolved composite hunting tactics with a genetic algorithm, for example splitting a school before
-catching an isolated prey. The dispersing tactic worked much better when the predator could be confused by the prey.
-Olson et al.~\cite{olson2013} showed that predator confusion alone is enough for swarming to evolve in
-prey. Bartashevich et al.~\cite{bartashevich2024}, from the same group as Klamser, filmed striped
-marlin attacking sardine schools. The ``fountain'' escape of the school depended on the direction of
-the attack, and an agent-based model reproduced it.
-
-\paragraph*{Shepherding}
-Steering a group is the opposite task: the agent has to move the group without breaking it.
-Str\"ombom et al.~\cite{strombom2014} proposed a single shepherd that collects the agents when they
-are too spread out and drives them once they are grouped. Their model reproduces data from sheep and
-sheepdogs. However, their sheep do not align with each other and stop when the dog is far away,
-whereas fish swim all the time in an aligned school. Van Havermaet et
-al. use several robots that surround the group, to keep a herd away from dangers~\cite{vanhavermaet2023}
-or to guide simulated fish along a path~\cite{vanhavermaet2024}. Their method needs enough robots for the size of the group. Shibayama and Kawashima~\cite{shibayama2026}
-guided small groups of 5 to 8 real fish with one virtual agent shown on a screen and trained by reinforcement learning. The guidance got
-worse as the group grew, and more agents did not help. It is not known whether a single agent can steer a large
-aligned school, or how this depends on alignment.
+The first report reviewed models of collective motion and criticality~\cite{vicsek1995,couzin2002,mora2011,munoz2018},
+predation and shepherding. The changes made here come from three studies. Olson et al.~\cite{olson2013} showed
+that predator confusion alone is enough for swarming to evolve: the chance of a catch is divided by the number of
+prey the predator sees near its target. This rule is used here for the confused predator. Dem\v{s}ar et
+al.~\cite{demsar2015} found that splitting a school before catching an isolated prey works much better against a
+confused predator, which suggests that the structure of the school matters more when the predator is confused.
+Bartashevich et al.~\cite{bartashevich2024} filmed marlin attacking sardines and found that the escape of the
+school depends on the direction of the attack. This is tested here in 2D and 3D. Finally, bluefish chasing prey use
+deviated pursuit rather than interception~\cite{mchenry2019}, which is why the intercepting predator of the first
+report was set aside.
 
 \section*{Methods}
 
 \paragraph*{Model}
 The model of Klamser and Romanczuk~\cite{klamser2021} and its C++ implementation are followed, with the
-parameters of Table~\ref{tab:params}. Each of the $N = 400$ prey moves at a constant speed $v_0$. Its
-heading $\mathbf{u}_i$ is a unit vector, which turns at each time step by
+parameters of Table~\ref{tab:params}. Each of the $N = 400$ prey moves at a constant speed $v_0$ with a unit
+heading $\mathbf{u}_i$, which turns at each time step by
 \begin{equation}
-\delta\theta_i = \frac{1}{v_0}\left(\mathbf{F}_i \cdot \mathbf{u}_i^{\perp}\,\Delta t
-+ \sqrt{2D\,\Delta t}\;\eta_i\right),
+\delta\mathbf{u}_i = \frac{1}{v_0}\left(\mathbf{F}_i^{\perp}\,\Delta t + \sqrt{2D\,\Delta t}\;\boldsymbol{\eta}_i^{\perp}\right),
 \label{eq:turn}
 \end{equation}
-where $\mathbf{u}_i^{\perp}$ is the heading rotated by $90^\circ$, $D$ is the angular noise and
-$\eta_i$ is a standard Gaussian variable. Each prey interacts with its Voronoi neighbors
+where $^{\perp}$ is the part perpendicular to $\mathbf{u}_i$ (a signed angle in 2D), $D$ is the angular noise
+and $\boldsymbol{\eta}_i$ is a standard Gaussian vector. Each prey interacts with its Voronoi neighbors
 $\mathcal{N}_i$:
 \begin{equation}
 \mathbf{F}_i = \frac{1}{n_i}\sum_{j \in \mathcal{N}_i}\Big[\mu_d \tanh\!\big(m_d(r_{ij} - r_d)\big)\,
 \hat{\mathbf{r}}_{ij} + \mu_{\mathrm{alg},i}\,v_0(\mathbf{u}_j - \mathbf{u}_i)\Big]
-+ \mu_{\mathrm{flee}}\,\hat{\mathbf{e}}_{i}.
++ \mu_{\mathrm{flee}}\,\hat{\mathbf{e}}_{i},
 \label{eq:force}
 \end{equation}
-The first term keeps neighbors at a distance $r_d$ and the second one aligns the headings. The last
-term pushes prey $i$ away from the predator, along the unit vector $\hat{\mathbf{e}}_i$, when the
-predator is one of its neighbors. $n_i$ is a neighbor count (see Reimplementation). The individual
-alignment strengths $\mu_{\mathrm{alg},i}$ are drawn around a mean value $\mu_{\mathrm{alg}}$.
+where $r_{ij}$ is the distance from $i$ to $j$ and $\hat{\mathbf{r}}_{ij}$ the unit vector from $i$ to $j$.
+The first term keeps neighbors at a distance $r_d$ and the second one aligns the headings. The last term pushes
+prey $i$ away from the predator, along the unit vector $\hat{\mathbf{e}}_i$, when the predator is one of its
+neighbors. The individual alignment strengths $\mu_{\mathrm{alg},i}$ are drawn around a mean value
+$\mu_{\mathrm{alg}}$.
 
-The predator is twice as fast as the prey. It appears after an equilibration time $T_{\mathrm{eq}}$, at a distance of 4.5 from the school, from an almost random direction. It first heads for the center of the school. Once it is close, it heads for the prey in front of it,
-weighted by their chance of being caught. A prey in front of the predator, among its Voronoi neighbors, at a distance
-$d < r_{\mathrm{catch}}$ is caught
-with probability $p = \gamma_a\,\Delta t\,(r_{\mathrm{catch}} - d)/(r_{\mathrm{catch}}\,n_c)$, where
-$n_c$ is the number of prey in reach. Caught prey are removed.
+The predator is twice as fast as the prey. It appears after an equilibration time $T_{\mathrm{eq}}$, at a
+distance of 4.5 from the school, from an almost random direction. It first heads for the center of the
+school, then for the prey in front of it (on the side it is heading to), weighted by their chance of being caught. A prey in front of the
+predator, among its Voronoi neighbors, at a distance $d < r_{\mathrm{catch}}$ is caught with probability
+\begin{equation}
+p = \gamma_a\,\Delta t\,\frac{r_{\mathrm{catch}} - d}{r_{\mathrm{catch}}\,n_c}\cdot\frac{1}{A},
+\label{eq:catch}
+\end{equation}
+where $n_c$ is the number of prey in reach. $A = 1$ for the original predator. Caught prey are removed.
 
-\begin{table}[b]
+\paragraph*{Confused predator}
+Following Eq.~3 of Olson et al.~\cite{olson2013}, $A$ is the number of prey in front of the predator within a
+confusion radius $r_{\mathrm{conf}}$ of the target, the target included. It counts all the prey the predator
+sees, not only its Voronoi neighbors. In the original model the catch probability does not depend on the
+number of prey around the target: dividing by $n_c$ only shares it among them. Only the catch changes. The
+predator still chooses its target as before, so that one thing changes at a time. Two radii are used:
+$r_{\mathrm{conf}} = 1$, the preferred distance, and $r_{\mathrm{conf}} = 3$, the catch radius. At radius 3 too
+few captures were left to measure, so the attack rate $\gamma_a$ is tripled and the comparison is made on the
+shape of the capture rate (divided by its mean) and on the escape ratio. The control school is attacked by the
+same confused predator.
+
+\paragraph*{Three dimensions}
+Headings are 3D unit vectors and the Voronoi neighbors are computed with a 3D Delaunay triangulation. The
+turn of Eq.~\ref{eq:turn} is a vector perpendicular to the heading, and each of the two perpendicular directions
+gets the 2D noise. The school starts as a ball instead of concentric circles. The predator starts at the same
+angle to the school heading as in 2D, on a random side around it.
+
+\begin{table}[h!]
 \centering
-\caption{Model parameters (Table S1 of~\cite{klamser2021}).}
+\caption{Model parameters (Table S1 of~\cite{klamser2021}), and the parameters added in this report.}
 \label{tab:params}
 \begin{tabular}{llc}
 \toprule
@@ -163,136 +151,169 @@ Parameter & Symbol & Value \\
 Number of prey & $N$ & 400 \\
 Prey speed, preferred distance & $v_0$, $r_d$ & 1 \\
 Angular noise & $D$ & 0.5 \\
-Mean alignment strength (swept) & $\mu_{\mathrm{alg}}$ & 0--1.6 \\
+Mean alignment strength (2D; 3D) & $\mu_{\mathrm{alg}}$ & 0--1.6; 0--4 \\
 Distance regulation strength, slope & $\mu_d$, $m_d$ & 2 \\
 Flee strength & $\mu_{\mathrm{flee}}$ & 4 \\
 Predator speed, pursuit strength & $v_p$, $\mu_p$ & 2 \\
 Catch radius & $r_{\mathrm{catch}}$ & 3 \\
-Attack rate & $\gamma_a$ & 1/3 \\
+Attack rate & $\gamma_a$ & 1/3 ($\times 3$ at $r_{\mathrm{conf}} = 3$) \\
+Confusion radius & $r_{\mathrm{conf}}$ & 0, 1, 3 \\
 Equilibration, attack duration & $T_{\mathrm{eq}}$, $T_{\mathrm{simu}}$ & 200, 120 \\
 Time step & $\Delta t$ & 0.02 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph*{Reimplementation}
-The model was rewritten in Python. Directions are stored as unit vectors, so the code can be
-extended to three dimensions. Every run takes a seed and can be replayed, which is not possible with
-the C++ code. When the code and the equations of the paper differ, the code is followed, because it
-produced the published figures. The code divides the social force by about half the number of neighbors
-($n_i$), and $n_c$ only counts the prey within $r_{\mathrm{catch}}$.
+\paragraph*{Neighbor count}
+The 2D code follows the C++ code, which produced the published figures. Its counter $n_i$ is increased for only one end of each Voronoi edge, while the force acts on both ends. In 2D
+the social forces, alignment included, are therefore doubled. A prey has 5.9 neighbors on average, but $n_i =
+2.95$. In 3D there is no C++ reference, so the full count of the paper is used ($n_i = 14.1$). A 2D and a 3D
+curve must therefore be compared at $2\mu_{\mathrm{alg}}$ in 2D, or at equal polarization. The 2D rule is kept. It is the rule
+that matches the C++ code, which validates the reimplementation, and all 2D sweeps use it.
+
+\paragraph*{Attack direction and surface}
+In 2D and 3D, the angle between the predator and the school heading is set from 0$^\circ$ (front) to
+180$^\circ$ (behind) by steps of 45$^\circ$, at one alignment strength in each phase, with 20 runs each. In
+3D, a sea surface is added when the predator appears, as a fixed horizontal plane 2 units above the highest
+prey: the prey are repelled by it, and a prey that crosses it is reflected back.
+The predator attacks either horizontally or from straight below.
 
 \paragraph*{Measures}
-Two quantities are measured when the predator appears: the polarization
-$\Phi = |\frac{1}{N}\sum_i \mathbf{u}_i|$, which is close to 0 for a disordered school and to 1 for
-an aligned one, and the inter-individual distance (IID), the mean distance between all pairs of prey. The transition is placed at the maximum
-of the susceptibility $\chi = \beta N(\langle\Phi^2\rangle - \langle\Phi\rangle^2)$, with
-$\beta = 1/(D v_0)$. $\chi$ measures how much $\Phi$ varies between runs~\cite{klamser2021}. The capture
-rate $\gamma_c$ is the number of captures per unit time. Each attack is repeated on a control school
-that starts from the same state but does not flee. This gives a second capture rate
-$\gamma_{c,\mathrm{NF}}$ and the escape ratio $R_{\mathrm{esc}} = 1 - \gamma_c/\gamma_{c,\mathrm{NF}}$.
-The mean alignment strength $\mu_{\mathrm{alg}}$ is varied from 0 to 1.6 in steps of 0.1, with 40
-runs per value. For validation, the C++ code is run with the same values.
+The measures are those of the first report. When the predator appears, the polarization
+$\Phi = |\frac{1}{N}\sum_i \mathbf{u}_i|$ and the nearest-neighbor distance (NND) are measured. The transition
+is placed at the maximum of the susceptibility $\chi = \beta N(\langle\Phi^2\rangle - \langle\Phi\rangle^2)$,
+with $\beta = 1/(D v_0)$. The capture rate $\gamma_c$ is the number of captures per unit time. Each attack is
+repeated on a control school that starts from the same state but does not flee, which gives
+$\gamma_{c,\mathrm{NF}}$ and the escape ratio $R_{\mathrm{esc}} = 1 - \gamma_c/\gamma_{c,\mathrm{NF}}$. The
+alignment strength is swept with 40 runs per value (Table~\ref{tab:params}). To compare phases, the runs are
+pooled in three groups (2D: $\mu_{\mathrm{alg}} = 0$--$0.5$, $0.8$--$1.1$, $1.3$--$1.6$; 3D: $0$--$0.5$,
+$1.75$--$2.25$, $3.5$--$4$), the same for all predators, and compared with Welch $t$-tests. The $p$-values are not corrected for multiple
+comparisons, except for the attack direction (Bonferroni).
 
-\begin{figure}[!t]
+\paragraph*{Verification}
+Every run takes a seed and can be replayed. Each change is an option of the model that is off by default, so
+the original predator and the 2D model stay unchanged, and they are checked by unit tests (catch rule,
+confusion count, 3D geometry, surface). With the same seeds, the confused predator gives the same
+polarization as the original model at every point, since confusion only acts during the attack. The 3D
+model is checked by finding the order--disorder transition again, and the shift of this transition is
+explained by measuring the neighbor counter. A trend seen with 40 runs (3D, radius 1) is tested again with
+twice as many runs. Finally, the result at radius 3 in 3D is checked by recording every confusion count during the attack and
+predicting the captures from them.
+
+
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\linewidth]{figures/sweep.pdf}
-\caption{Order transition and predation against the alignment strength $\mu_{\mathrm{alg}}$
-(parameters of Table~\ref{tab:params}, $D = 0.5$, 40 runs per point). (A) Polarization when the predator appears
-($\pm$ s.d.). (B) Susceptibility. (C) Capture rate of the fleeing school $\gamma_c$ and of the
-control school that does not flee $\gamma_{c,\mathrm{NF}}$ ($\pm$ s.e.; the y-axis does not start at 0). (D) Escape ratio
-($\pm$ bootstrap s.e.). (E) Inter-individual distance when the predator appears ($\pm$ s.d.).
-(F) Capture rate against the IID, one point per alignment strength ($R = -0.80$). Shaded bands: s.d. or s.e.,
-as given for each panel. Green lines in A--C: original C++ code, same parameters and number of runs. Dash-dotted line: maximum of $\chi$; dotted line: transition given by the paper. Phases compared in
-the text: disordered ($\mu_{\mathrm{alg}} = 0$--$0.2$), transition ($0.8$--$1.0$), ordered ($1.4$--$1.6$).}
-\label{fig:sweep}
-\end{figure}
+\includegraphics[width=0.38\textwidth]{figures/confusion.pdf}\hspace{0.05\textwidth}
+\includegraphics[width=0.38\textwidth]{figures/confusion_3d.pdf}
+\caption{Confused predator, in 2D (left) and 3D (right), against the alignment strength. Top: capture rate
+divided by its mean over $\mu_{\mathrm{alg}}$, to compare the shapes ($\pm$ s.e.). Middle: escape ratio
+($\pm$ bootstrap s.e.). Bottom: polarization when the predator appears, the same for all predators. Blue: original predator; orange: confusion radius 1; green: confusion radius 3, with a
+3 times higher attack rate. 40 runs per point, 80 for radius 1 in 3D at the nine points of the three groups.}
+\label{fig:confusion}
+\end{figure*}
 
-
-\paragraph*{Planned extensions}
-Each extension only changes the agent that perturbs the school, and this agent only uses local
-information. Apart from the move to 3D, the prey rules and the sweep over $\mu_{\mathrm{alg}}$ stay the same, and the new predators are also
-tested on the control school, so each new agent can be compared directly with the reproduced model.
-
-For the second report, the predator will be changed in two ways, each aimed at one of the two
-effects found in the reproduction. First, it will be confused by many prey, as in the models of Olson et
-al.~\cite{olson2013} and Dem\v{s}ar et al.~\cite{demsar2015}: its chance of making a catch will
-decrease when many prey are within a confusion radius, counted among all the prey it sees and not
-only its Voronoi neighbors. In the original model this chance does not depend on
-their number: dividing by $n_c$ only shares it among them. On the ordered side the dip comes from the looser structure of the school, and dense schools are protected against a confused predator. Since the ordered phase is the densest
-(Fig.~\ref{fig:sweep}E), the minimum is expected to move towards it. Second,
-the predator will head for the predicted position of the prey it hunts instead of their current
-position. On
-the disordered side the dip comes from fleeing, and a predator that intercepts fleeing prey should
-reduce this benefit. The capture rate and the escape ratio will be measured against
-$\mu_{\mathrm{alg}}$, with the original predator as reference. Each change is first tested alone, then both together. The comparison will then be made in
-three dimensions, with 3D Voronoi neighbors. There, the predator will also choose the direction of
-its attack, including from below or above, since the escape of a school depends on the attack
-direction~\cite{bartashevich2024}.
-
-For the final report, the predator becomes a shepherd that moves the school to a target region. The
-rules of Str\"ombom et al.~\cite{strombom2014} (collect the group when it is spread out, drive it
-when it is grouped) will be adapted to fish, with a shepherd that only sees the fish near it. The main change is that the school keeps swimming and
-aligning by itself, so the shepherd has to deflect a moving school, without making it flee and split.
-The fraction of the school that reaches the target, the time needed and the number of groups the
-school splits into will be measured as a function of alignment. The shepherd is expected to work best near the
-transition, where the school responds strongly but stays in one group. One shepherd will also be compared
-with the robot groups of Van Havermaet et al.~\cite{vanhavermaet2024}.
-
+\begin{table}[h!]
+\centering
+\caption{Capture rate at the transition compared with the disordered and ordered groups (difference of the
+transition, Welch $t$-test), and alignment strength of the lowest point. $^*$: attack rate tripled.}
+\label{tab:confusion}
+\begin{tabular}{lccc}
+\toprule
+Predator & vs disordered & vs ordered & lowest \\
+\midrule
+2D, original & $-10.4\%$, $p<10^{-5}$ & $-11.1\%$, $p<10^{-4}$ & 0.8 \\
+2D, radius 1 & $-8.5\%$, $p=0.006$ & $-4.2\%$, $p=0.23$ & 1.0 \\
+2D, radius 3$^*$ & $-1.0\%$, $p=0.81$ & $+15.6\%$, $p=0.003$ & 1.6 \\
+3D, original & $-9.5\%$, $p=0.003$ & $-10.8\%$, $p=0.0009$ & 2.25 \\
+3D, radius 1 & $-6.0\%$, $p=0.052$ & $+5.1\%$, $p=0.13$ & 3.0 \\
+3D, radius 3$^*$ & $+28.8\%$, $p=0.002$ & $-9.8\%$, $p=0.22$ & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section*{Results}
 
-\paragraph*{Validation against the original code}
-C++ runs cannot be replayed, so the two codes are compared on average. The polarization
-curves overlap, and the susceptibility peaks one step apart. The mean capture rate is also the same:
-0.161 for the C++ code and 0.163 for the Python code. After correction for multiple tests, no
-alignment strength shows a significant difference (Fig.~\ref{fig:sweep}A--C).
-The only clear difference is that the dip of the C++ code is less deep on the ordered side.
+\paragraph*{Group optimum in 3D}
+In 3D, the susceptibility peaks at
+$\mu_{\mathrm{alg}} = 1.75$ (Fig.~\ref{fig:confusion}, bottom right). This is about twice the 2D value (0.8 to 0.9), as
+expected from the neighbor counter ($0.9 \times 2 = 1.8$), so the shift is not an effect of the third
+dimension. The predator still catches the fewest prey at the transition, about 10\%
+fewer than in the disordered or the ordered phase (Table~\ref{tab:confusion}). Unlike in 2D, the escape ratio
+peaks at the transition (0.34 at $\mu_{\mathrm{alg}} = 2.25$), and the capture rate is no longer linked to the
+spacing of the school ($R = -0.15$ with the NND, against $-0.70$ in 2D).
 
-\paragraph*{Order and responsiveness}
-When the alignment strength increases, the school goes from a disordered swarm ($\Phi \approx 0$)
-to a polarized school (Fig.~\ref{fig:sweep}A). The polarization varies most between runs around
-$\mu_{\mathrm{alg}} \approx 0.8$, where the susceptibility peaks (Fig.~\ref{fig:sweep}B). The
-transition is placed there, close to the value of 0.9 given in the paper.
+\paragraph*{Confused predator in 2D}
+The larger the confusion radius, the more the protection moves from the transition to the ordered phase
+(Fig.~\ref{fig:confusion}, left). At radius 1 the optimum is still there, shifted from 0.8 to 1.0 and
+shallower: the ordered side catches up with the transition. At radius 3 there is no optimum at the transition
+any more, and the ordered phase is caught 15.6\% less than the transition (Table~\ref{tab:confusion}). The link
+between spacing and captures reverses: looser schools were caught less by the original predator ($R = -0.70$
+with the NND) and are caught more by the confused one at radius 3 ($R = +0.77$). Fleeing also helps more against a
+confused predator at radius 1: the escape ratio is higher than with the original predator on the disordered side
+(0.14 to 0.21, against 0 to 0.11) and highest at the transition (0.32 at 1.0). At radius 3 it is close to 0 in
+the ordered phase.
 
-\paragraph*{Group optimum}
-The predator catches the fewest prey at the transition (Fig.~\ref{fig:sweep}C), as in Fig.~2C of
-the paper. Around it, the capture rate is about 13\% lower than in the disordered
-or the ordered phase, and both differences are significant.
+\paragraph*{Confused predator in 3D}
+In 3D the same change happens with a smaller radius (Fig.~\ref{fig:confusion}, right). At radius 1 the ordered
+side has already caught up with the transition ($p = 0.13$), which 2D only reached at radius 3. The optimum is
+weakened but not removed: the transition is still 6.0\% below the disordered side ($p = 0.052$), and the link
+between spacing and captures reverses as in 2D ($R = +0.71$). This result is fragile. Moving the bounds of the
+groups gives $p$ between 0.025 and 0.10, and a bootstrap cannot locate the minimum, except that it is never in
+the disordered phase. With 40 runs per point the ordered phase seemed better than the transition (8.5\%,
+$p = 0.086$); with 80 runs the gap shrank to 5.1\%, so it was noise.
 
-\paragraph*{Fleeing or structure}
-A school can be caught less because it escapes better, or because its structure makes it harder to
-attack. The control school has the same structure but does not flee, so it separates the two. On average, fleeing helps: the control school loses more prey, and the escape ratio is about
-0.1. However, the escape ratio has no peak at the transition (Fig.~\ref{fig:sweep}D): it rises from the disordered phase, then stays roughly constant. On the ordered side, the control school is also caught least near
-the transition, so on this side the dip comes mostly from the structure of the school. On the disordered side, the control school is barely lower at the transition, so on this side the
-dip comes mostly from fleeing. Near the transition the school is also the most spread out
-(Fig.~\ref{fig:sweep}E). Across alignment strengths, the inter-individual distance is strongly
-anticorrelated with the capture rate ($R = -0.80$, Fig.~\ref{fig:sweep}F), as in the paper
-($R = -0.69$).
+The reason is the density of ordered schools. Within radius 1, a prey has the same number of neighbors at
+the transition in 2D and 3D (about 2.5), but when the school orders this number grows 2.3 times in 3D, against
+1.5 times in 2D. The nearest-neighbor distance drops by about 30\% in 3D and 13\% in 2D, and a shorter spacing
+packs more prey into a ball than into a disc. A confused predator is therefore hindered much more by ordered
+schools in 3D.
+
+At radius 3 in 3D, the trend does not continue: the disordered phase is caught least, and the escape ratio is
+negative, down to $-0.83$ in the ordered phase. Recording the confusion count shows why. The catch depends on
+the mean of $1/A$ over the targets. $A$ grows by 40\% from the disordered to the ordered phase (25 to 35 prey),
+but the mean of $1/A$ stays flat (0.062 to 0.065). With so many prey, the predator always finds some targets
+with few prey around them, and those make the captures. These counts predict the captures to within 10\%.
+
+\paragraph*{Attack direction and surface}
+The direction of the attack changes nothing, in 2D and in 3D. In 3D the number of captures stays between 12.2
+and 15.3 for all angles and phases, without trend. One contrast passes the Bonferroni correction (first capture
+later from the front than from behind at $\mu_{\mathrm{alg}} = 0.5$), but it is not found in the other phases. A sea surface, with a horizontal attack or an attack from
+below, does not change the capture rate or the escape ratio beyond the error bars.
 
 \section*{Discussion}
 
-The first result of Klamser and Romanczuk~\cite{klamser2021} is reproduced: a school is caught least
-near the order--disorder transition, and, as in the paper, the escape ratio has no peak there. The dip comes mostly from the structure of
-the school on the ordered side, and from fleeing on the disordered side.
+As expected, a confused predator moves the minimum towards the dense ordered phase, in 2D and in 3D, as long
+as the confusion is moderate. The benefit of the transition therefore
+depends on the predator. In 3D this happens with a smaller
+radius, because ordered schools are much denser.
 
-There are two differences from the paper, and one caveat. First, the capture rates obtained here are
-about 1.8 times higher than in Fig.~2C of the paper, but the curve has the same shape. The original
-C++ code gives the same level as the Python code, so the difference is between the published code and the
-published figure. It may come from the way captures are counted. Second, the escape ratio obtained here stops
-increasing in the ordered phase, while that of the paper keeps increasing. With 40 runs per point
-it is noisy, so its exact shape is uncertain, and more runs will be needed for the next steps. Finally, the link between inter-individual distance and
-captures only holds across alignment strengths. At a fixed alignment strength, schools that are more
-spread out are not caught less. Both quantities may simply depend on the alignment strength, without
-one causing the other; the confused predator will test this link.
+The result at radius 3 in 3D should not be read as a result on fish. It shows a limit of the confusion rule
+of Olson et al.~\cite{olson2013}. When the number of prey around the target is large and varies a lot, the
+predator always finds a target with few prey around it, so the rule no longer separates the phases. 
 
-The reproduction uses a single noise level, $D = 0.5$. It also measures the school only once per run,
-when the predator appears, which may be too early for schools near the transition to settle. The evolution of alignment was not reproduced, as it is outside the scope of this project.
+The attack direction has no effect, unlike in the data of Bartashevich et al.~\cite{bartashevich2024}. Two
+differences of the model probably explain it: the prey flee straight away from the predator, and the predator
+keeps hunting inside the school for the whole attack instead of making separate passes, so the direction it
+came from is soon lost. The surface result is a null result, and it is not explained yet.
 
+The intercepting predator was set aside (see Related work), and attacks from above were not run. The results use one noise
+level ($D = 0.5$), the escape ratio is still noisy, attack direction and surface use only 20 runs per point,
+the confusion rule is adapted to a continuous catch probability, and the attack rate is tripled at radius 3. For the final report, the predator becomes a shepherd that moves the
+school to a target region, adapting the rules of Str\"ombom et al.~\cite{strombom2014} to fish. The fraction of
+the school that reaches the target, the time needed and the number of groups will be measured against alignment.
+The results above suggest a trade-off: dense ordered schools resist a confused predator, but may be harder to
+turn, while the transition responds most to perturbations.
 
+\acknow{M.B., Mathieu Bonnet; L.B., Loup Benois; A.P., Alexandre Peret. M.B. extended the model to 3D, added
+the sea surface and the attack direction, and measured the neighbor counts within the confusion radius. L.B.
+implemented the confused predator with its tests, ran and analyzed the 2D sweeps at both radii, and added the
+options to change parameters and compare curve shapes. A.P. made the animation in 2D and 3D, explained the shift
+of the 3D transition by the neighbor counter, and ran and analyzed the confused predator and the attack direction
+in 3D.}
+\showacknow{}
 
-Code, data, figure scripts and the source of this report are available on github 
-\href{https://github.com/mathieusharp/fish-school-predator-dynamics}{(here)}.
+Code, data, figure scripts and the source of this report:
+{\hypersetup{urlcolor=blue}\url{https://github.com/mathieusharp/fish-school-predator-dynamics}}.
 
 \bibliography{references}
 
