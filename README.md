@@ -3,7 +3,7 @@
 Group project for the Collective Behaviour course at the Faculty of Computer and Information Science, University of Ljubljana (2026/27).
 
 **Report 1:** [`report/report_1.pdf`](report/report_1.pdf) (literature review, reimplementation, reproduction, plan).
-**Report 2:** [`report/report.pdf`](report/report.pdf) (3D model, confused predator, attack direction and surface).
+**Report 2:** [`report/report_2.pdf`](report/report_2.pdf) (3D model, confused predator, attack direction and surface).
 
 ## Starting point
 
@@ -15,9 +15,9 @@ The paper simulates a 2D school of 400 fish attacked by one predator.
 - **Predator.** It is twice as fast as the prey. It appears from an almost random direction, heads for the school, then for the prey in front of it, and catches prey with a probability that grows when it gets closer.
 - **Main results.** The predator catches the fewest fish when the school is at the transition between disorder and order. This is not because the school escapes better there, but because it is more spread out. When the alignment strength of each fish is left to evolve, the fish end up far in the ordered phase: the transition is best for the group, but evolution does not keep it there.
 
-<p align="center"><img src="docs/run.gif" alt="A predator (red) attacking a school of 400 prey"></p>
+<p align="center"><img src="docs/run.gif" width="49%" alt="A predator (red) attacking a school of 400 prey in 2D"> <img src="docs/run_3d.gif" width="49%" alt="The same attack in 3D"></p>
 
-*One run of our Python model with the default parameters of the C++ code (alignment strength 2, ordered school, seed 1), made with `python3 -m scripts.animate` (see [Animation](#animation); the same script runs in 3D).*
+*One run of our Python model with the default parameters of the C++ code (alignment strength 2, seed 1), in 2D (left, ordered school) and 3D (right), made with `python3 -m scripts.animate` and `python3 -m scripts.animate 3` (see [Animation](#animation)).*
 
 ## Research question
 
@@ -74,7 +74,7 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 | Van Havermaet et al. (2023, 2024) | Many robots that guide a herd or a fish school: comparison for our shepherd |
 | Shibayama & Kawashima (2026) | One virtual agent that guides a few real fish: the closest single-agent work |
 
-Full references are in the reports ([1](report/report_1.pdf), [2](report/report.pdf)).
+Full references are in the reports ([1](report/report_1.pdf), [2](report/report_2.pdf)).
 
 ## Results so far
 
@@ -105,8 +105,8 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 | `predprey/` | Python model: `simulate(params, seed=...)` runs one attack; every run can be replayed from its seed |
 | `scripts/` | Sweeps, comparison with the C++ code, figures, animation |
 | `tests/` | Unit tests (`pytest`) |
-| `docs/` | GIF of the README |
-| `report/` | Report source and PDF (report 1 frozen in `report_1.pdf`), sweep data (`data/`), figures, numbers ([`RESULTS.md`](report/RESULTS.md)) |
+| `docs/` | GIFs of the README (2D and 3D) |
+| `report/` | Report source and PDF (reports 1 and 2 frozen in `report_1.pdf` and `report_2.pdf`), sweep data (`data/`), figures, numbers ([`RESULTS.md`](report/RESULTS.md)) |
 
 Install (Python ≥ 3.10), from the repository root:
 
