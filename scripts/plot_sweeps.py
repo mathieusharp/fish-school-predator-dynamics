@@ -11,6 +11,7 @@ its mean over the alignment strengths, to compare the shapes of sweeps whose lev
 example the confused predator of issue #11, which catches about half as many prey).
 """
 
+import os
 import sys
 
 import matplotlib
@@ -101,5 +102,6 @@ if __name__ == "__main__":
     if fig_title:
         fig.suptitle(fig_title, color=INK, fontweight="bold", fontsize=9)
     fig.tight_layout(pad=0.3)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     fig.savefig(out, dpi=200)
     print(f"\nsaved {out}")

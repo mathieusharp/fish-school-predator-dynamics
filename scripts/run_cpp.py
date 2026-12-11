@@ -1,7 +1,7 @@
 """Runs the original C++ code and writes one JSON line per run (issue #1).
 
 Usage, from the repository root (see README, "Running the C++ code"):
-    python3 scripts/run_cpp.py CPP_DIR OUT.jsonl ALG_STRENGTHS [n_runs] [--table-s1]
+    python3 -m scripts.run_cpp CPP_DIR OUT.jsonl ALG_STRENGTHS [n_runs] [--table-s1]
 
 CPP_DIR is the compiled clone of https://github.com/PaPeK/PredatorPrey,
 ALG_STRENGTHS a comma-separated list such as 0.5,1,2,5. Lines are appended to
@@ -75,6 +75,7 @@ if __name__ == "__main__":
     algs = [float(a) for a in args[2].split(",")]
     n_runs = int(args[3]) if len(args) > 3 else 4
     tasks = [(alg, params) for alg in algs for _ in range(n_runs)]
+    os.makedirs(os.path.dirname(out_file) or ".", exist_ok=True)
     with Pool(initializer=init_worker, initargs=(cpp_dir,)) as pool, open(out_file, "a") as f:
         for r in pool.imap_unordered(run, tasks):
             print(json.dumps(r), flush=True)

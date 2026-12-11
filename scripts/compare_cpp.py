@@ -1,7 +1,7 @@
 """Compares the Python model with results of the original C++ code (issue #1).
 
 Usage, from the repository root:
-    python3 scripts/compare_cpp.py CPP_RESULTS.jsonl OUT.jsonl [n_seeds]
+    python3 -m scripts.compare_cpp CPP_RESULTS.jsonl OUT.jsonl [n_seeds]
 
 CPP_RESULTS.jsonl has one line per C++ run, with the keys "alg_strength",
 "dead" (number of captures), "polarization_start" (when the predator appears)
@@ -11,15 +11,15 @@ same quantities.
 """
 
 import json
+import os
 import sys
 from collections import defaultdict
 from multiprocessing import Pool
 
 import numpy as np
 
-sys.path.insert(0, ".")
-from predprey.params import Params  # noqa: E402
-from predprey.simulation import polarization, simulate  # noqa: E402
+from predprey.params import Params
+from predprey.simulation import polarization, simulate
 
 
 def run(args):
@@ -48,6 +48,7 @@ if __name__ == "__main__":
     cpp = [json.loads(line) for line in open(cpp_file)]
     algs = sorted({r["alg_strength"] for r in cpp if 0.5 <= r["alg_strength"] <= 5})
 
+    os.makedirs(os.path.dirname(out_file) or ".", exist_ok=True)
     with Pool() as pool, open(out_file, "w") as f:
         py = []
         for r in pool.imap_unordered(run, [(a, s) for a in algs for s in range(n_seeds)]):

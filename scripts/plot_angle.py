@@ -12,6 +12,7 @@ units (default 20), for the fleeing school and for the control school.
 """
 
 import json
+import os
 import sys
 from collections import defaultdict
 
@@ -76,5 +77,6 @@ if __name__ == "__main__":
     axes[1].set_xticks(angles)
     axes[0].legend(frameon=False, fontsize=8, title="solid: fleeing, dashed: control")
     fig.tight_layout()
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     fig.savefig(out, dpi=150)
     print(f"saved {out}")

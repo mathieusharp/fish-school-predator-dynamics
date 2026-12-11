@@ -14,6 +14,7 @@ Fig 2C uses the inter-individual distance instead (iid_start, see scripts/report
 """
 
 import json
+import os
 import sys
 from collections import defaultdict
 
@@ -207,4 +208,5 @@ if __name__ == "__main__":
         color=MUTED,
     )
     fig.tight_layout(rect=(0, 0.03, 1, 1))
+    os.makedirs(os.path.dirname(sys.argv[2]) or ".", exist_ok=True)
     fig.savefig(sys.argv[2], dpi=150)

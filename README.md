@@ -108,14 +108,27 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 | `docs/` | GIFs of the README (2D and 3D) |
 | `report/` | Report source and PDF (reports 1 and 2 frozen in `report_1.pdf` and `report_2.pdf`), sweep data (`data/`), figures, numbers ([`RESULTS.md`](report/RESULTS.md)) |
 
-Install (Python ≥ 3.10), from the repository root:
+## Quick start
+
+Python ≥ 3.10. From the repository root:
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"   # numpy, scipy, matplotlib; pytest and ruff for development
-pytest                    # optional: run the tests
+pytest                    # optional: run the tests (about 1 min)
 ```
 
-The tests run in the CI on Python 3.10 and 3.14. The exact package versions used for the report figures are in [`report/data/versions.txt`](report/data/versions.txt). Every result line records its seed and the commit of the code, so any run can be replayed.
+One attack in 2D with the default parameters of the C++ code (about 30 s):
+
+```python
+from predprey.params import Params
+from predprey.simulation import simulate
+
+r = simulate(Params(alg_strength=1.0), seed=0)  # Params(..., dim=3) for 3D
+print(len(r["kills"]), "captures")  # 22 captures
+```
+
+All scripts are run from the repository root with `python3 -m scripts.NAME` and create their output folders. The tests run in the CI on Python 3.10 and 3.14. The exact package versions used for the report figures are in [`report/data/versions.txt`](report/data/versions.txt). Every result line records its seed and the commit of the code, so any run can be replayed.
 
 ## Animation
 
@@ -185,16 +198,15 @@ make -C local/PredatorPrey LFLAGS="-lgsl -lgslcblas -lm -lgmp -lboost_system -lb
 Quick comparison with the Python model, default parameters of the C++ code (runs are spread over all cores; one C++ run takes about 15 s):
 
 ```bash
-mkdir -p results
-python3 scripts/run_cpp.py local/PredatorPrey results/cpp.jsonl 0.5,1,2,5 4   # alignment strengths, runs per value
-python3 scripts/compare_cpp.py results/cpp.jsonl results/py.jsonl 4            # same values in Python, prints a table
-python3 scripts/plot_comparison.py results/cpp.jsonl results/py.jsonl results/comparison.png
+python3 -m scripts.run_cpp local/PredatorPrey results/cpp.jsonl 0.5,1,2,5 4   # alignment strengths, runs per value
+python3 -m scripts.compare_cpp results/cpp.jsonl results/py.jsonl 4            # same values in Python, prints a table
+python3 -m scripts.plot_comparison results/cpp.jsonl results/py.jsonl results/comparison.png
 ```
 
 Comparison used in report 1: the alignment sweep of the paper's Fig 2 with the parameters of Table S1 (`--table-s1`: attack of 120 time units, attack rate 1/3), 40 C++ runs per alignment strength (about 45 min on 8 cores; `run_cpp.py` appends, so move the existing `report/data/cpp_sweep.jsonl` away first), against the Python sweep of `report/data/sweep_control.jsonl` (see above):
 
 ```bash
-python3 scripts/run_cpp.py local/PredatorPrey report/data/cpp_sweep.jsonl 0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6 40 --table-s1
+python3 -m scripts.run_cpp local/PredatorPrey report/data/cpp_sweep.jsonl 0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6 40 --table-s1
 python3 -m scripts.validate_cpp     # Welch test per alignment strength against the C++ code
 ```
 

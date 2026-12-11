@@ -1,13 +1,14 @@
 """Figure and Welch tests comparing the Python model with the C++ code (issue #1).
 
 Usage, from the repository root:
-    python3 scripts/plot_comparison.py CPP.jsonl PY.jsonl OUT.png
+    python3 -m scripts.plot_comparison CPP.jsonl PY.jsonl OUT.png
 
 Both files are written by scripts/compare_cpp.py (Python) and by the C++ runner
 (one JSON line per run, keys "alg_strength", "dead", "polarization_start").
 """
 
 import json
+import os
 import sys
 from collections import defaultdict
 
@@ -104,4 +105,5 @@ if __name__ == "__main__":
         color=MUTED,
     )
     fig.tight_layout(rect=(0, 0.04, 1, 1))
+    os.makedirs(os.path.dirname(sys.argv[3]) or ".", exist_ok=True)
     fig.savefig(sys.argv[3], dpi=150)
