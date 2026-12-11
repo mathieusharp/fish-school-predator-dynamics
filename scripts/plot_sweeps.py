@@ -1,10 +1,10 @@
 """Figure comparing several alignment sweeps, e.g. without surface, with surface, attack from below.
 
 Usage, from the repository root:
-    python3 -m scripts.plot_sweeps [--relative] OUT.png LABEL=SWEEP.jsonl [LABEL=SWEEP.jsonl ...]
+    python3 -m scripts.plot_sweeps [--relative] [--title=TITLE] OUT.png LABEL=SWEEP.jsonl [...]
 
 Each SWEEP.jsonl is written by scripts/sweep_alignment.py. The figure shows, against alignment
-strength, the capture rate (mean +- standard error), the escape ratio R_esc (bootstrap over
+strength, the capture rate (mean, band +- standard error), the escape ratio R_esc (bootstrap over
 runs, only for sweeps with the control school) and the polarization when the predator appears.
 A table of the same numbers is printed. With --relative, each capture rate curve is divided by
 its mean over the alignment strengths, to compare the shapes of sweeps whose levels differ (for
@@ -19,7 +19,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from scripts.plot_sweep import INK, MUTED, SURFACE, escape_ratio, load, style  # noqa: E402
+# same style as the figures of report 1 (importing report_figures also sets its fonts)
+from scripts.plot_sweep import escape_ratio, load  # noqa: E402
+from scripts.report_figures import GRID, INK, MAGENTA, MUTED, curve  # noqa: E402
 
 # Okabe-Ito palette (colour-blind safe)
 COLORS = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7"]
@@ -29,9 +31,10 @@ if __name__ == "__main__":
     relative = args[0] == "--relative"
     if relative:
         args = args[1:]
+    fig_title = args.pop(0).split("=", 1)[1] if args[0].startswith("--title=") else None
     out = args[0]
     sweeps = [arg.split("=", 1) for arg in args[1:]]
-    fig, axes = plt.subplots(3, 1, figsize=(6.5, 8.5), sharex=True, facecolor=SURFACE)
+    fig, axes = plt.subplots(3, 1, figsize=(2.7, 3.6), sharex=True)
     for (label, path), color in zip(sweeps, COLORS, strict=False):
         data = load(path)
         algs = np.array(sorted(data["capture_rate"]))
@@ -40,10 +43,8 @@ if __name__ == "__main__":
         mean = np.array([r.mean() for r in rate])
         se = np.array([r.std(ddof=1) / np.sqrt(len(r)) for r in rate])
         scale = mean.mean() if relative else 1.0
-        axes[0].errorbar(
-            algs, mean / scale, se / scale, color=color, marker="o", ms=4, capsize=2, label=label
-        )
-        axes[2].plot(algs, [p.mean() for p in pol], color=color, marker="o", ms=4)
+        curve(axes[0], algs, mean / scale, se / scale, color, label=label)
+        axes[2].plot(algs, [p.mean() for p in pol], color=color, marker="o", ms=2.5, lw=1.5)
         print(
             f"\n{label} ({path})\nalg   | runs | capture rate      | R_esc           | polarization"
         )
@@ -57,16 +58,48 @@ if __name__ == "__main__":
             )
         if paired:
             esc = np.array(esc)
-            axes[1].errorbar(algs, esc[:, 0], esc[:, 1], color=color, marker="o", ms=4, capsize=2)
+            curve(axes[1], algs, esc[:, 0], esc[:, 1], color)
         print(f"lowest capture rate at {algs[np.argmin(mean)]}")
-    style(axes[0], "γc / mean over μ_alg" if relative else "capture rate γc")
+        if label == sweeps[0][0]:
+            # transition of the first sweep: maximum of chi, i.e. of the variance of Phi
+            transition = algs[np.argmax([p.var() for p in pol])]
+    panels = [
+        ("Capture rate", r"$\gamma_c$ / mean" if relative else r"$\gamma_c$ (± s.e.)"),
+        ("Escape ratio", r"$R_\mathrm{esc}$"),
+        ("Polarization", r"$\Phi$"),
+    ]
+    for ax, (title, ylabel) in zip(axes, panels, strict=True):
+        ax.set_title(title, loc="left", color=INK, fontweight="bold")
+        ax.set_ylabel(ylabel)
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.set_axisbelow(True)
+        ax.axvline(transition, color=MAGENTA, lw=1, ls="-.", zorder=0)
     if relative:
-        axes[0].axhline(1, color=INK, lw=0.8)
-    style(axes[1], "escape ratio R_esc")
-    style(axes[2], "polarization Φ")
-    axes[1].axhline(0, color=INK, lw=0.8)
-    axes[2].set_xlabel("alignment strength μ_alg", color=MUTED)
-    axes[0].legend(frameon=False, fontsize=8)
-    fig.tight_layout()
-    fig.savefig(out, dpi=150)
+        axes[0].axhline(1, color=MUTED, lw=0.8)
+    axes[1].axhline(0, color=MUTED, lw=0.8)
+    axes[2].text(
+        transition,
+        0.95,
+        "χ max ",
+        color=MAGENTA,
+        transform=axes[2].get_xaxis_transform(),
+        ha="right",
+        va="top",
+    )
+    axes[2].set_xlabel(r"alignment strength $\mu_\mathrm{alg}$")
+    # in the polarization panel, below the curve, where it is empty
+    axes[2].legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="lower right",
+        frameon=False,
+        fontsize=6,
+        handlelength=1.2,
+        handletextpad=0.4,
+        labelspacing=0.2,
+        borderaxespad=0.2,
+    )
+    if fig_title:
+        fig.suptitle(fig_title, color=INK, fontweight="bold", fontsize=9)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=200)
     print(f"\nsaved {out}")

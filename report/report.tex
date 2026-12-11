@@ -71,7 +71,7 @@ attack~\cite{bartashevich2024}, and real schools are three-dimensional. The ques
 whether the benefit of being near the transition depends on the agent that perturbs the school. This second
 report tests it for a more realistic predator. It extends the model to 3D, makes the predator confused by many
 prey, and varies the direction of the attack and the presence of a sea surface. On the ordered side the
-protection comes from the looser structure, so a confused predator is expected to move the minimum towards the
+protection comes from the looser structure, so a confused predator is expected to move the minimum toward the
 dense ordered phase. The final report will turn
 the predator into a shepherd~\cite{strombom2014,vanhavermaet2024}.
 
@@ -205,21 +205,21 @@ predicting the captures from them.
 \centering
 \includegraphics[width=0.38\textwidth]{figures/confusion.pdf}\hspace{0.05\textwidth}
 \includegraphics[width=0.38\textwidth]{figures/confusion_3d.pdf}
-\caption{Confused predator, in 2D (left) and 3D (right), against the alignment strength. Top: capture rate
-divided by its mean over $\mu_{\mathrm{alg}}$, to compare the shapes ($\pm$ s.e.). Middle: escape ratio
-($\pm$ bootstrap s.e.). Bottom: polarization when the predator appears, the same for all predators. Blue: original predator; orange: confusion radius 1; green: confusion radius 3, with a
+\caption{Confused predator against the alignment strength. Top: capture rate
+divided by its mean over $\mu_{\mathrm{alg}}$, to compare the shapes (band: $\pm$ s.e.). Middle: escape ratio
+(band: $\pm$ bootstrap s.e.). Bottom: polarization when the predator appears, the same for all predators. Dash-dot line: transition (maximum of $\chi$). Blue: original predator; orange: confusion radius 1; green: confusion radius 3, with a
 3 times higher attack rate. 40 runs per point, 80 for radius 1 in 3D at the nine points of the three groups.}
 \label{fig:confusion}
 \end{figure*}
 
 \begin{table}[h!]
 \centering
-\caption{Capture rate at the transition compared with the disordered and ordered groups (difference of the
-transition, Welch $t$-test), and alignment strength of the lowest point. $^*$: attack rate tripled.}
+\caption{Change in capture rate at the transition compared with the disordered and ordered phases (Welch
+$t$-test). Negative: fewer captures at the transition. $^*$: attack rate tripled.}
 \label{tab:confusion}
 \begin{tabular}{lccc}
 \toprule
-Predator & vs disordered & vs ordered & lowest \\
+Predator & vs disordered & vs ordered & Lowest $\mu_{\mathrm{alg}}$ \\
 \midrule
 2D, original & $-10.4\%$, $p<10^{-5}$ & $-11.1\%$, $p<10^{-4}$ & 0.8 \\
 2D, radius 1 & $-8.5\%$, $p=0.006$ & $-4.2\%$, $p=0.23$ & 1.0 \\
@@ -246,7 +246,7 @@ spacing of the school ($R = -0.15$ with the NND, against $-0.70$ in 2D).
 The larger the confusion radius, the more the protection moves from the transition to the ordered phase
 (Fig.~\ref{fig:confusion}, left). At radius 1 the optimum is still there, shifted from 0.8 to 1.0 and
 shallower: the ordered side catches up with the transition. At radius 3 there is no optimum at the transition
-any more, and the ordered phase is caught 15.6\% less than the transition (Table~\ref{tab:confusion}). The link
+anymore, and the ordered phase is caught 15.6\% less than the transition (Table~\ref{tab:confusion}). The link
 between spacing and captures reverses: looser schools were caught less by the original predator ($R = -0.70$
 with the NND) and are caught more by the confused one at radius 3 ($R = +0.77$). Fleeing also helps more against a
 confused predator at radius 1: the escape ratio is higher than with the original predator on the disordered side
@@ -273,6 +273,7 @@ negative, down to $-0.83$ in the ordered phase. Recording the confusion count sh
 the mean of $1/A$ over the targets. $A$ grows by 40\% from the disordered to the ordered phase (25 to 35 prey),
 but the mean of $1/A$ stays flat (0.062 to 0.065). With so many prey, the predator always finds some targets
 with few prey around them, and those make the captures. These counts predict the captures to within 10\%.
+Fleeing prey probably create such targets, so they are caught more than the control school.
 
 \paragraph*{Attack direction and surface}
 The direction of the attack changes nothing, in 2D and in 3D. In 3D the number of captures stays between 12.2
@@ -282,10 +283,9 @@ below, does not change the capture rate or the escape ratio beyond the error bar
 
 \section*{Discussion}
 
-As expected, a confused predator moves the minimum towards the dense ordered phase, in 2D and in 3D, as long
-as the confusion is moderate. The benefit of the transition therefore
-depends on the predator. In 3D this happens with a smaller
-radius, because ordered schools are much denser.
+As expected, a confused predator helps the dense ordered phase catch up with the transition, in 2D at
+radius 3 and in 3D already at radius 1, but the 3D result is fragile. The benefit of the transition therefore
+depends on the predator.
 
 The result at radius 3 in 3D should not be read as a result on fish. It shows a limit of the confusion rule
 of Olson et al.~\cite{olson2013}. When the number of prey around the target is large and varies a lot, the
@@ -294,7 +294,7 @@ predator always finds a target with few prey around it, so the rule no longer se
 The attack direction has no effect, unlike in the data of Bartashevich et al.~\cite{bartashevich2024}. Two
 differences of the model probably explain it: the prey flee straight away from the predator, and the predator
 keeps hunting inside the school for the whole attack instead of making separate passes, so the direction it
-came from is soon lost. The surface result is a null result, and it is not explained yet.
+came from is soon lost. The surface may not trap prey that flee sideways along it (not tested).
 
 The intercepting predator was set aside (see Related work), and attacks from above were not run. The results use one noise
 level ($D = 0.5$), the escape ratio is still noisy, attack direction and surface use only 20 runs per point,
@@ -313,7 +313,7 @@ in 3D.}
 \showacknow{}
 
 Code, data, figure scripts and the source of this report:
-{\hypersetup{urlcolor=blue}\url{https://github.com/mathieusharp/fish-school-predator-dynamics}}.
+\url{https://github.com/mathieusharp/fish-school-predator-dynamics}.
 
 \bibliography{references}
 
