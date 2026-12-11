@@ -11,7 +11,7 @@ Klamser & Romanczuk (2021). Collective predator evasion: Putting the criticality
 
 The paper simulates a 2D school of 400 fish attacked by one predator.
 
-- **Prey.** Each fish swims at constant speed. It keeps a preferred distance to its neighbours, aligns with them, and flees when the predator is close. The alignment strength sets the state of the school: low alignment gives a disordered swarm, high alignment a polarized school, and between the two there is an order–disorder transition.
+- **Prey.** Each fish swims at constant speed. It keeps a preferred distance to its neighbors, aligns with them, and flees when the predator is close. The alignment strength sets the state of the school: low alignment gives a disordered swarm, high alignment a polarized school, and between the two there is an order–disorder transition.
 - **Predator.** It is twice as fast as the prey. It appears from an almost random direction, heads for the school, then for the prey in front of it, and catches prey with a probability that grows when it gets closer.
 - **Main results.** The predator catches the fewest fish when the school is at the transition between disorder and order. This is not because the school escapes better there, but because it is more spread out. When the alignment strength of each fish is left to evolve, the fish end up far in the ordered phase: the transition is best for the group, but evolution does not keep it there.
 
@@ -40,11 +40,11 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 
 | Change | What the predator does | Effect targeted | Expected |
 |---|---|---|---|
-| **Confusion** ([Olson et al., 2013](https://doi.org/10.1098/rsif.2013.0305); [Demšar et al., 2015](https://doi.org/10.1016/j.ecolmodel.2015.02.018)) | Its chance of making a catch decreases when many prey are within a confusion radius, counted among all the prey it sees (not only its Voronoi neighbours). In the original model this chance does not depend on their number. | Structure | Confusion protects dense schools, and ordered schools are the densest, so the minimum should move towards the ordered phase. |
+| **Confusion** ([Olson et al., 2013](https://doi.org/10.1098/rsif.2013.0305); [Demšar et al., 2015](https://doi.org/10.1016/j.ecolmodel.2015.02.018)) | Its chance of making a catch decreases when many prey are within a confusion radius, counted among all the prey it sees (not only its Voronoi neighbors). In the original model this chance does not depend on their number. | Structure | Confusion protects dense schools, and ordered schools are the densest, so the minimum should move toward the ordered phase. |
 | **Interception** (set aside, [#12](https://github.com/mathieusharp/fish-school-predator-dynamics/issues/12)) | It heads for the predicted position of the prey it hunts (from their velocity) instead of their current position. | Fleeing | Not run: fish pursuit predators do not seem to intercept (see above). |
 
 - *Measure.* Capture rate and escape ratio against alignment strength, with the original predator as reference.
-- *3D.* The comparison is then made in three dimensions: headings become 3D unit vectors (the code already stores directions as vectors, not angles) and neighbours are computed with a 3D Voronoi diagram. We check whether the capture-rate minimum is still at the transition in 3D. We also vary the attack direction relative to the school heading (front, side, rear), in 2D and 3D: drone videos of marlins attacking sardines show that the escape of the school ("fountain effect") depends on it ([Bartashevich et al., 2024](https://doi.org/10.1038/s42003-024-07267-2)).
+- *3D.* The comparison is then made in three dimensions: headings become 3D unit vectors (the code already stores directions as vectors, not angles) and neighbors are computed with a 3D Voronoi diagram. We check whether the capture-rate minimum is still at the transition in 3D. We also vary the attack direction relative to the school heading (front, side, rear), in 2D and 3D: drone videos of marlins attacking sardines show that the escape of the school ("fountain effect") depends on it ([Bartashevich et al., 2024](https://doi.org/10.1038/s42003-024-07267-2)).
 - *Surface.* In 3D, the sea surface is added as a wall the prey cannot cross, and the predator can attack from below. Schools do not usually swim just below the surface, but many predators (dolphins, tuna, marlin) drive them up against it into bait balls.
 
 **3. Shepherd (report 3, the most original part).**
@@ -91,10 +91,10 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 
 **Report 2: 3D, confused predator, attack direction and surface.**
 
-![Confused predator in 2D (left) and 3D (right)](report/figures/confusion.png)
+<p align="center"><img src="report/figures/confusion.png" width="49%" alt="Confused predator in 2D"> <img src="report/figures/confusion_3d.png" width="49%" alt="Confused predator in 3D"></p>
 
 - **3D.** The capture rate is still lowest at the transition, about 10 % lower than in the disordered and the ordered phase (p ≤ 0.003). The transition is at alignment strength 1.75 instead of 0.8–0.9. This is not an effect of the third dimension: the 2D code, like the C++ code, counts only one end of each Voronoi edge and so doubles the social forces ([#2](https://github.com/mathieusharp/fish-school-predator-dynamics/issues/2)), so 2D and 3D must be compared at twice the 2D value.
-- **Confused predator.** Its catch probability is divided by the number of prey near its target (Olson et al., 2013). As expected, the protection moves from the transition towards the dense ordered phase. In 2D this needs a large confusion radius (radius 3: ordered phase 15.6 % below the transition, p = 0.003). In 3D a radius of 1 is already enough, because ordered schools are much denser in 3D: the ordered side catches up with the transition (p = 0.13), and the optimum is weakened but not removed (transition 6 % below the disordered phase, p = 0.052, 240 runs per group).
+- **Confused predator.** Its catch probability is divided by the number of prey near its target (Olson et al., 2013). As expected, the protection moves from the transition toward the dense ordered phase. In 2D this needs a large confusion radius (radius 3: ordered phase 15.6 % below the transition, p = 0.003). In 3D a radius of 1 is already enough, because ordered schools are much denser in 3D: the ordered side catches up with the transition (p = 0.13), and the optimum is weakened but not removed (transition 6 % below the disordered phase, p = 0.052, 240 runs per group).
 - **Limit of the rule.** At radius 3 in 3D the disordered phase is caught least. With 25 to 35 prey around each target, the predator always finds poorly surrounded ones, so the rule no longer separates the phases. We report it as a limit of the confusion rule, not as a result on fish.
 - **Attack direction and surface.** No effect, in 2D and in 3D.
 
@@ -130,7 +130,7 @@ The dimension is the only argument and defaults to 2. In 3D the three axes keep 
 
 ## Reproducing the group optimum
 
-Capture rate and polarization against alignment strength, with the parameters of Table S1 of the paper (Fig 2 at D = 0.5). Each run also attacks a copy of the school that does not flee (the control school of the paper), which gives the escape ratio R_esc = 1 − γc/γc,NF of Fig 2D, and records the structure of the school when the predator appears: inter-individual distance (mean over all pairs, inset of Fig 2C) and nearest-neighbour distance. Runs are spread over all cores (about 3 h for the command below on 8 cores) and an interrupted sweep restarts where it stopped.
+Capture rate and polarization against alignment strength, with the parameters of Table S1 of the paper (Fig 2 at D = 0.5). Each run also attacks a copy of the school that does not flee (the control school of the paper), which gives the escape ratio R_esc = 1 − γc/γc,NF of Fig 2D, and records the structure of the school when the predator appears: inter-individual distance (mean over all pairs, inset of Fig 2C) and nearest-neighbor distance. Runs are spread over all cores (about 3 h for the command below on 8 cores) and an interrupted sweep restarts where it stopped.
 
 ```bash
 python3 -m scripts.sweep_alignment results/sweep_control.jsonl 0:1.6:0.1 40   # alignment strengths 0 to 1.6, 40 runs each
@@ -139,16 +139,37 @@ python3 -m scripts.plot_sweep results/sweep_control.jsonl results/sweep_control.
 
 The sweep used in the reports, its figures and the numbers to quote are in [`report/RESULTS.md`](report/RESULTS.md) (`python3 -m scripts.report_figures --snapshots` redraws them, about 1 min).
 
-The sweeps of report 2 use the same script, with the dimension as fourth argument and other parameters as `NAME=VALUE` (saved in each result line). Same seeds as above, so the schools are the same with and without confusion:
+## Reproducing report 2
+
+The sweeps of report 2 use the same script, with the dimension as fourth argument and other parameters as `NAME=VALUE` (saved in each result line). They use the same seeds as above, so the schools are the same with and without confusion. Each command writes to `results/`; the files used in the report are in `report/data/` under the same names.
 
 ```bash
-python3 -m scripts.sweep_alignment results/sweep_3d.jsonl 0:4:0.25 40 3                                            # 3D
-python3 -m scripts.sweep_alignment results/confusion_r1.jsonl 0:1.6:0.1 40 2 confusion_range=1.0                   # confused predator, 2D (radius 3: confusion_range=3.0 kill_rate=1.0)
-python3 -m scripts.sweep_alignment results/confusion_3d_r1.jsonl 0:4:0.25 40 3 confusion_range=1.0                 # confused predator, 3D
-python3 -m scripts.sweep_angle results/angle_3d.jsonl 0.5,1.75,3.5 0:180:45 20 3                                   # attack direction (2D: 0.3,0.9,2 ... 2)
-python3 -m scripts.sweep_alignment results/surface_horiz.jsonl 0:4:0.5 20 3 surface=true                          # surface (from below: add pred_below=true)
-python3 -m scripts.plot_sweeps --relative results/confusion.png "original=report/data/sweep_control.jsonl" "radius 1=results/confusion_r1.jsonl"
+python3 -m scripts.sweep_alignment results/sweep_3d.jsonl 0:4:0.25 40 3                                       # 3D, original predator
+python3 -m scripts.sweep_alignment results/confusion_r1.jsonl 0:1.6:0.1 40 2 confusion_range=1.0              # confused predator, 2D, radius 1
+python3 -m scripts.sweep_alignment results/confusion_r3.jsonl 0:1.6:0.1 40 2 confusion_range=3.0 kill_rate=1.0  # 2D, radius 3, attack rate x3
+python3 -m scripts.sweep_alignment results/confusion_3d_r1.jsonl 0:4:0.25 40 3 confusion_range=1.0            # 3D, radius 1
+python3 -m scripts.sweep_alignment results/confusion_3d_r3.jsonl 0:4:0.25 40 3 confusion_range=3.0 kill_rate=1.0  # 3D, radius 3
+python3 -m scripts.sweep_angle results/angle_2d.jsonl 0.3,0.9,2 0:180:45 20 2                                 # attack direction, 2D
+python3 -m scripts.sweep_angle results/angle_3d.jsonl 0.5,1.75,3.5 0:180:45 20 3                              # attack direction, 3D
+python3 -m scripts.sweep_alignment results/surface_horiz.jsonl 0:4:0.5 20 3 surface=true                      # surface, horizontal attack
+python3 -m scripts.sweep_alignment results/surface_below.jsonl 0:4:0.5 20 3 surface=true pred_below=true      # surface, attack from below
+python3 -m scripts.neighbour_counts                                                                            # neighbors within the confusion radius (prints a table)
 ```
+
+In 3D at radius 1, the nine points of the three phase groups have 80 runs instead of 40. The sweep restarts where it stopped, so this command, run on the same file, adds seeds 40 to 79:
+
+```bash
+python3 -m scripts.sweep_alignment results/confusion_3d_r1.jsonl 0,0.25,0.5,1.75,2,2.25,3.5,3.75,4 80 3 confusion_range=1.0
+```
+
+Figure 1 of report 2, from the data of the report:
+
+```bash
+python3 -m scripts.plot_sweeps --relative --title=2D report/figures/confusion.pdf "original=report/data/sweep_control.jsonl" "radius 1=report/data/confusion_r1.jsonl" "radius 3, 3x attack=report/data/confusion_r3.jsonl"
+python3 -m scripts.plot_sweeps --relative --title=3D report/figures/confusion_3d.pdf "original=report/data/sweep_3d.jsonl" "radius 1=report/data/confusion_3d_r1.jsonl" "radius 3, 3x attack=report/data/confusion_3d_r3.jsonl"
+```
+
+`plot_sweeps` also prints the table of each sweep; `python3 -m scripts.plot_angle report/data/angle_3d.jsonl OUT.png` draws the attack direction results.
 
 ## Running the original C++ code
 
