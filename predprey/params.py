@@ -54,6 +54,15 @@ class Params:
     surface_depth: float = 2.0  # from the highest prey to the surface when the predator appears
     pred_below: bool = False  # with a surface: the predator attacks from straight below
 
+    # shepherd (after Strombom et al., 2014), see shepherd.py
+    shep_speed: float = 2.0  # maximum speed, same as the predator; it can slow down
+    # distance it keeps to the prey it sees. Too close (5), the school opens around it and splits
+    shep_distance: float = 15.0
+    target_distance: float = 100.0  # from the center of the school when the shepherd appears
+    target_angle: float = np.pi / 2  # direction of the target relative to the school heading
+    target_radius: float = 10.0
+    shep_time: float = 300.0  # the run stops earlier if the school center reaches the target
+
     # clusters
     cludist: float = 6.0  # two prey closer than this are in the same cluster
 
