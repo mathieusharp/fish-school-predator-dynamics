@@ -137,6 +137,7 @@ def simulate_shepherd(p=None, seed=None):
     result.update(
         target=target,
         path=path if p.track else None,
+        laps=s_path / len(path) if p.track else None,  # progress along the track
         reached=reached,
         # fraction of the school in its largest group at the end
         cohesion=np.bincount(cluster_labels(pos, p.cludist)).max() / len(pos),
