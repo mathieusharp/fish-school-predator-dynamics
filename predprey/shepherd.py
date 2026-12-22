@@ -8,32 +8,65 @@ Only the "drive" rule of Strombom et al. is written here (no "collect" rule yet)
 
 import numpy as np
 
-from .geometry import cluster_labels, norm, turn, unit, voronoi_neighbours
+from .geometry import cluster_labels, norm, perpendicular, turn, unit, voronoi_neighbours
 from .params import Params
 from .simulation import equilibrate, polarization, prey_step
 
 
-def shepherd_step(x, prey, target, p):
+def track_points(p):
+    """Points of the track, one per unit length: (0, 0), straight along x, then turns left."""
+    a, r = p.track_straight, p.track_radius
+    half = a + np.pi * r
+    s = np.arange(round(2 * half)) * 2 * half / round(2 * half)
+    second = s >= half
+    t = np.where(second, s - half, s)
+    angle = np.maximum(t - a, 0) / r
+    points = np.column_stack([np.minimum(t, a) + r * np.sin(angle), r - r * np.cos(angle)])
+    points[second] = np.array([a, 2 * r]) - points[second]  # half a turn around the center
+    return points
+
+
+def shepherd_step(x, seen, target, p, way=0, flank=1):
     """Moves the shepherd towards the point behind the prey it sees, as seen from the target.
 
-    It only sees its Voronoi neighbors (Strombom et al.: the dog knows the whole flock). It
-    slides around the prey instead of crossing the school.
+    seen: positions of the prey it sees, its Voronoi neighbors (Strombom et al.: the dog knows the
+    whole flock). It
+    goes around the prey instead of crossing the school.
+
+    way: 1 or -1 while it goes around the prey (left or right), 0 otherwise. Returned with the new
+    position and given back at the next step, so that it does not hesitate between the two while it
+    is on the wrong side of the school (between the school and the target).
+    flank: 1 or -1, side of the school it goes to with p.shep_weave, returned in the same way.
     """
-    seen = prey[voronoi_neighbours(prey, x)]
     center = seen.mean(axis=0)
-    drive_point = center - p.shep_distance * unit(target - center)
+    push = unit(target - center)
+    if p.shep_weave > 0:
+        push = turn(push, flank * p.shep_weave)
+        if unit(center - x) @ push > np.cos(np.deg2rad(15)):  # there: now to the other side
+            flank = -flank
+    drive_point = center - p.shep_distance * push
     step = drive_point - x
     r = seen - x
     d = norm(r)
     k = np.argmin(d)
-    if d[k] < p.shep_distance:  # too close: no move towards the nearest prey, and back off
+    if d[k] < p.shep_distance:  # too close: go around the nearest prey, and back off
         towards = r[k] / d[k]
-        step = step - max(step @ towards, 0) * towards - (p.shep_distance - d[k]) * towards
+        if step @ towards > 0:
+            # same length, but sideways: on the wrong side of the school, the shepherd must go
+            # around it fast, because it pushes it away from the target in the meantime
+            side = perpendicular(towards)
+            wrong_side = (center - x) @ (target - center) < 0
+            if way == 0 or not wrong_side:
+                way = 1 if step @ side >= 0 else -1
+            step = norm(step) * way * side
+        else:
+            way = 0
+        step = step - (p.shep_distance - d[k]) * towards
     length = norm(step)
     longest = p.shep_speed * p.dt
     if length > longest:
         step = step * longest / length
-    return x + step
+    return x + step, way, flank
 
 
 def simulate_shepherd(p=None, seed=None):
@@ -52,26 +85,40 @@ def simulate_shepherd(p=None, seed=None):
     h = unit(heading)
     start = pos.mean(axis=0)
     target = start + p.target_distance * turn(h, p.target_angle)
+    if p.track:  # starts at the center of the school, along its heading
+        points = track_points(p)
+        path = start + points[:, :1] * h + points[:, 1:] * perpendicular(h)
+        s_path, ahead = 0, round(p.track_ahead)
     x = start - (((start - pos) @ h).max() + p.shep_distance) * h
 
     every = round(p.output / p.dt)
     frames = {"t": [], "prey_pos": [], "prey_u": [], "shep_pos": []}
     reached = False
+    way, flank = 0, 1
     for s in range(round(p.shep_time / p.dt)):
         if s % every == 0:
             frames["t"].append(s * p.dt)
             frames["prey_pos"].append(pos)
             frames["prey_u"].append(u)
             frames["shep_pos"].append(x)
-            reached = norm(pos.mean(axis=0) - target) < p.target_radius
+            if p.track:
+                reached = s_path >= p.track_laps * len(path)
+            else:
+                reached = norm(pos.mean(axis=0) - target) < p.target_radius
             if reached:
                 break
         pos, u = prey_step(pos, u, alg, p, rng, x)
-        x = shepherd_step(x, pos, target, p)
+        seen = pos[voronoi_neighbours(pos, x)]
+        if p.track:  # progress of the prey it sees along the track: closest point just ahead
+            near = np.arange(s_path, s_path + ahead) % len(path)
+            s_path += norm(path[near] - seen.mean(axis=0)).argmin()
+            target = path[(s_path + ahead) % len(path)]
+        x, way, flank = shepherd_step(x, seen, target, p, way, flank)
 
     result = {key: np.array(val) for key, val in frames.items()}
     result.update(
         target=target,
+        path=path if p.track else None,
         reached=reached,
         # fraction of the school in its largest group at the end
         cohesion=np.bincount(cluster_labels(pos, p.cludist)).max() / len(pos),

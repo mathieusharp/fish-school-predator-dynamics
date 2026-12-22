@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from predprey.geometry import norm
+from predprey.geometry import norm, voronoi_neighbours
 from predprey.params import Params
-from predprey.shepherd import shepherd_step, simulate_shepherd
+from predprey.shepherd import shepherd_step, simulate_shepherd, track_points
 
 
 def test_shepherd_goes_behind_the_school_without_crossing_it():
@@ -12,10 +12,10 @@ def test_shepherd_goes_behind_the_school_without_crossing_it():
     prey = 5 * rng.random((50, 2))  # school that does not move
     target = np.array([100.0, 2.5])
     p = Params()
-    x = np.array([30.0, 3.0])  # wrong side: between the school and the target
-    closest = np.inf
+    x = np.array([45.0, 3.0])  # wrong side: between the school and the target
+    closest, way = np.inf, 0
     for _ in range(3000):
-        new = shepherd_step(x, prey, target, p)
+        new, way, _ = shepherd_step(x, prey[voronoi_neighbours(prey, x)], target, p, way)
         assert norm(new - x) <= p.shep_speed * p.dt + 1e-9
         x = new
         closest = min(closest, norm(prey - x).min())
@@ -29,3 +29,11 @@ def test_simulate_shepherd_is_reproducible():
     assert np.array_equal(a["prey_pos"], b["prey_pos"])
     assert np.array_equal(a["shep_pos"], b["shep_pos"])
     assert 0 < a["cohesion"] <= 1
+
+
+def test_track_is_closed_and_regular():
+    p = Params()
+    path = track_points(p)
+    steps = norm(np.roll(path, -1, axis=0) - path)
+    assert np.allclose(steps, 1, atol=0.01)
+    assert np.allclose(path.max(axis=0) - path.min(axis=0), [160, 80], atol=0.1)
