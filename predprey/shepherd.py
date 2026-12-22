@@ -114,7 +114,10 @@ def simulate_shepherd(p=None, seed=None):
             frames["prey_u"].append(u)
             frames["shep_pos"].append(x)
             if p.track:
-                reached = s_path >= p.track_laps * len(path)
+                in_one_group = np.bincount(
+                    cluster_labels(pos, p.cludist)
+                ).max() >= p.min_cluster * len(pos)
+                reached = in_one_group and s_path >= p.track_laps * len(path)
             else:
                 reached = norm(pos.mean(axis=0) - target) < p.target_radius
             if reached:
@@ -124,7 +127,9 @@ def simulate_shepherd(p=None, seed=None):
         if p.track:  # progress of the prey it sees along the track: closest point just ahead
             center = guess_center(x, seen)
             near = np.arange(s_path, s_path + ahead) % len(path)
-            s_path += norm(path[near] - center).argmin()
+            gap = norm(path[near] - center)
+            if gap.min() < 2 * p.track_width:  # no progress while the school is off the track
+                s_path += gap.argmin()
             target = path[(s_path + ahead) % len(path)]
         x, way, flank = shepherd_step(x, seen, target, p, way, flank)
 
