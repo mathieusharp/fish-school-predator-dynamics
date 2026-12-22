@@ -11,7 +11,7 @@ def test_shepherd_goes_behind_the_school_without_crossing_it():
     rng = np.random.default_rng(0)
     prey = 5 * rng.random((50, 2))  # school that does not move
     target = np.array([100.0, 2.5])
-    p = Params()
+    p = Params(shep_weave=0)
     x = np.array([45.0, 3.0])  # wrong side: between the school and the target
     closest, way = np.inf, 0
     for _ in range(3000):

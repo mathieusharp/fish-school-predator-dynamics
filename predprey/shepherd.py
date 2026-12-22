@@ -26,6 +26,18 @@ def track_points(p):
     return points
 
 
+def guess_center(x, seen):
+    """Center of the school guessed from the prey the shepherd sees, all on its own side.
+
+    If the school is a disk of radius r, they are on the half circle that faces the shepherd,
+    whose mean is 2 r / pi in front of the center. r is half the width it sees.
+    """
+    center = seen.mean(axis=0)
+    ahead = unit(center - x)
+    width = np.ptp(seen @ perpendicular(ahead))
+    return center + width / np.pi * ahead
+
+
 def shepherd_step(x, seen, target, p, way=0, flank=1):
     """Moves the shepherd towards the point behind the prey it sees, as seen from the target.
 
@@ -39,7 +51,7 @@ def shepherd_step(x, seen, target, p, way=0, flank=1):
     flank: 1 or -1, side of the school it goes to with p.shep_weave, returned in the same way.
     """
     center = seen.mean(axis=0)
-    push = unit(target - center)
+    push = unit(target - (guess_center(x, seen) if p.track else center))
     if p.shep_weave > 0:
         push = turn(push, flank * p.shep_weave)
         if unit(center - x) @ push > np.cos(np.deg2rad(15)):  # there: now to the other side
@@ -110,8 +122,9 @@ def simulate_shepherd(p=None, seed=None):
         pos, u = prey_step(pos, u, alg, p, rng, x)
         seen = pos[voronoi_neighbours(pos, x)]
         if p.track:  # progress of the prey it sees along the track: closest point just ahead
+            center = guess_center(x, seen)
             near = np.arange(s_path, s_path + ahead) % len(path)
-            s_path += norm(path[near] - seen.mean(axis=0)).argmin()
+            s_path += norm(path[near] - center).argmin()
             target = path[(s_path + ahead) % len(path)]
         x, way, flank = shepherd_step(x, seen, target, p, way, flank)
 
