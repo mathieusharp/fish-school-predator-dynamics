@@ -5,7 +5,7 @@ Usage, from the repository root:
 
 ALG_STRENGTHS, NAME=VALUE and restarting an interrupted sweep: as in scripts/sweep_alignment.py.
 Run i of every alignment strength uses seed i. Use one OUT.jsonl per setting, for example
-one per school size (N=100, N=200).
+one per school size (N=100, N=200) or for 3D (dim=3).
 
 All runs last p.shep_time after the shepherd appears, even if the school goes around the track
 more than once, so that they can be compared. Each line has, over the run:
@@ -13,6 +13,7 @@ more than once, so that they can be compared. Each line has, over the run:
     group       mean fraction of the prey in the largest group
     group_end   same, at the end
     length      mean length of the school (4 standard deviations along its longest axis)
+    length_end  same, at the end: a school that stretches is about to split
     laps        progress along the track, in laps
     polarization_start, polarization_end
 """
@@ -52,6 +53,7 @@ def run(args):
         "group": float(np.mean(group)),
         "group_end": float(r["cohesion"]),
         "length": float(np.mean(length)),
+        "length_end": float(length[-1]),
         "laps": float(r["laps"]),
         "polarization_start": float(polarization(r["prey_u"][0])),
         "polarization_end": float(r["polarization_end"]),
