@@ -53,10 +53,14 @@ def shepherd_step(x, seen, target, p, way=0, flank=1):
     center = seen.mean(axis=0)
     push = unit(target - (guess_center(x, seen) if p.track else center))
     if p.shep_weave > 0:
-        push = turn(push, flank * p.shep_weave)
-        if unit(center - x) @ push > np.cos(np.deg2rad(15)):  # there: now to the other side
+        # aims at one end of the school it sees, then at the other: it follows the ends when the
+        # school gets wider, and pushes them back inwards (Cai et al. 2023: extreme sheep seen)
+        end = seen[np.argmax(-flank * (seen @ perpendicular(push)))]
+        drive_point = end - p.shep_distance * turn(push, flank * p.shep_weave)
+        if norm(drive_point - x) < 5:  # there: now to the other end
             flank = -flank
-    drive_point = center - p.shep_distance * push
+    else:
+        drive_point = center - p.shep_distance * push
     step = drive_point - x
     r = seen - x
     d = norm(r)
