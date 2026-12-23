@@ -1,14 +1,25 @@
 """One shepherd that drives the school to a target, after Strombom et al. (2014).
 
 The prey follow the same rules as with the predator: the Voronoi neighbors of the shepherd
-flee from it, at any distance. The shepherd catches nothing. 2D only for now.
+flee from it, at any distance. The shepherd catches nothing. It only knows the prey it sees (its
+Voronoi neighbors) and where to take them.
 
-Only the "drive" rule of Strombom et al. is written here (no "collect" rule yet).
+Only the "drive" rule of Strombom et al. is written here (no "collect" rule). In 2D the shepherd
+goes back and forth behind the school; in 3D it turns around it.
 """
 
 import numpy as np
 
-from .geometry import cluster_labels, norm, perpendicular, turn, unit, voronoi_neighbours
+from .geometry import (
+    cluster_labels,
+    norm,
+    perpendicular,
+    perpendicular_part,
+    turn,
+    turn_towards,
+    unit,
+    voronoi_neighbours,
+)
 from .params import Params
 from .simulation import equilibrate, polarization, prey_step
 
@@ -31,9 +42,12 @@ def guess_center(x, seen):
 
     If the school is a disk of radius r, they are on the half circle that faces the shepherd,
     whose mean is 2 r / pi in front of the center. r is half the width it sees.
+    In 3D, they are on a half sphere, whose mean is r / 2 in front of the center.
     """
     center = seen.mean(axis=0)
     ahead = unit(center - x)
+    if len(x) == 3:
+        return center + norm(perpendicular_part(seen - center, ahead)).max() / 2 * ahead
     width = np.ptp(seen @ perpendicular(ahead))
     return center + width / np.pi * ahead
 
@@ -85,6 +99,44 @@ def shepherd_step(x, seen, target, p, way=0, flank=1):
     return x + step, way, flank
 
 
+def shepherd_step_3d(x, seen, target, p, way, side):
+    """Same as shepherd_step in 3D, where the school has ends all around the push, not only two.
+
+    side: unit vector perpendicular to the push, towards the end of the school it aims at. Once
+    there, it turns by p.shep_turn around the push. Pushed on two opposite sides only, the school
+    escapes in the direction that is never pushed.
+    way: unit vector, direction in which it goes around the prey, None otherwise.
+    Both are returned with the new position and given back at the next step.
+    """
+    center = seen.mean(axis=0)
+    push = unit(target - guess_center(x, seen))
+    side = unit(perpendicular_part(side, push))
+    end = seen[np.argmax(seen @ side)]
+    drive_point = end - p.shep_distance_3d * turn_towards(push, -p.shep_weave_3d * side)
+    if norm(drive_point - x) < 5:  # there: now to the next end
+        side = turn_towards(side, p.shep_turn * np.cross(push, side))
+    step = drive_point - x
+    r = seen - x
+    d = norm(r)
+    k = np.argmin(d)
+    if d[k] < p.shep_distance_3d:  # too close: go around the nearest prey, and back off
+        towards = r[k] / d[k]
+        if step @ towards > 0:
+            wrong_side = (center - x) @ (target - center) < 0
+            if way is None or not wrong_side:
+                way = step
+            way = unit(perpendicular_part(way, towards))
+            step = norm(step) * way
+        else:
+            way = None
+        step = step - (p.shep_distance_3d - d[k]) * towards
+    length = norm(step)
+    longest = p.shep_speed * p.dt
+    if length > longest:
+        step = step * longest / length
+    return x + step, way, side
+
+
 def simulate_shepherd(p=None, seed=None):
     """Equilibration, then driving. Returns a dict of results.
 
@@ -92,25 +144,30 @@ def simulate_shepherd(p=None, seed=None):
     center of the school is in the target region, or after p.shep_time.
     """
     p = p or Params()
-    if p.dim != 2:
-        raise ValueError("the shepherd is 2D only for now")
     rng = np.random.default_rng(seed)
     pos, u, alg, cluster, heading = equilibrate(p, rng)
     pos, u, alg = pos[cluster], u[cluster], alg[cluster]  # as in attack(): largest cluster only
 
     h = unit(heading)
     start = pos.mean(axis=0)
-    target = start + p.target_distance * turn(h, p.target_angle)
+    if p.dim == 2:
+        left = perpendicular(h)
+        to_target = turn(h, p.target_angle)
+        step, way, flank, distance = shepherd_step, 0, 1, p.shep_distance
+    else:  # the track is in a random plane that contains the heading of the school
+        left = unit(perpendicular_part(rng.standard_normal(3), h))
+        to_target = turn_towards(h, p.target_angle * left)
+        step, way, flank, distance = shepherd_step_3d, None, left, p.shep_distance_3d
+    target = start + p.target_distance * to_target
     if p.track:  # starts at the center of the school, along its heading
         points = track_points(p)
-        path = start + points[:, :1] * h + points[:, 1:] * perpendicular(h)
+        path = start + points[:, :1] * h + points[:, 1:] * left
         s_path, ahead = 0, round(p.track_ahead)
-    x = start - (((start - pos) @ h).max() + p.shep_distance) * h
+    x = start - (((start - pos) @ h).max() + distance) * h
 
     every = round(p.output / p.dt)
     frames = {"t": [], "prey_pos": [], "prey_u": [], "shep_pos": []}
     reached = False
-    way, flank = 0, 1
     for s in range(round(p.shep_time / p.dt)):
         if s % every == 0:
             frames["t"].append(s * p.dt)
@@ -135,7 +192,7 @@ def simulate_shepherd(p=None, seed=None):
             if gap.min() < 2 * p.track_width:  # no progress while the school is off the track
                 s_path += gap.argmin()
             target = path[(s_path + ahead) % len(path)]
-        x, way, flank = shepherd_step(x, seen, target, p, way, flank)
+        x, way, flank = step(x, seen, target, p, way, flank)
 
     result = {key: np.array(val) for key, val in frames.items()}
     result.update(

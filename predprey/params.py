@@ -62,6 +62,12 @@ class Params:
     # it goes back and forth between the two sides of the school, this angle away from straight behind
     # (0: stays behind). Pushed from behind only, the school spreads into a line across its path
     shep_weave: float = np.pi / 3
+    # 3D: it turns around the school instead, and aims at its ends one after the other, each
+    # shep_turn further around the push. 144 degrees: 5 ends, visited as when drawing a star
+    # (Paranjape et al., 2018, use 5 points). With only two opposite ends, the school splits
+    shep_turn: float = np.deg2rad(144)
+    shep_distance_3d: float = 30.0  # at 22, an ordered school stretches into a line
+    shep_weave_3d: float = np.pi / 4
     target_distance: float = 100.0  # from the center of the school when the shepherd appears
     target_angle: float = np.pi / 2  # direction of the target relative to the school heading
     target_radius: float = 10.0
