@@ -48,17 +48,17 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 - *Surface.* In 3D, the sea surface is added as a wall the prey cannot cross, and the predator can attack from below. Schools do not usually swim just below the surface, but many predators (dolphins, tuna, marlin) drive them up against it into bait balls.
 
 **3. Shepherd (report 3, the most original part).**
-- *What changes.* The predator no longer tries to catch fish. It tries to move the whole school to a target region without breaking it apart.
-- *Why it is new.* [Strömbom et al. (2014)](https://doi.org/10.1098/rsif.2014.0719) solved this with a single sheepdog, but their sheep do not align with each other and stop when the dog is far. Fish never stop and align strongly, so the shepherd has to deflect a moving school without making it flee and split. [Van Havermaet et al. (2024)](https://doi.org/10.1038/s41598-024-65894-5) guide simulated fish, but with a ring of many robots. [Shibayama & Kawashima (2026)](https://arxiv.org/abs/2603.28200) guide small groups of 5 to 8 real fish with one virtual agent shown on a screen and trained by reinforcement learning; the guidance gets worse as the group grows, and more agents do not help. Whether one agent can steer a large aligned school, and which alignment strength makes it easiest, has not been tested.
-- *How.* We adapt the two rules of Strömbom (collect the school when it is spread out, drive it when it is grouped) to the fish model. Their dog knows the positions of the whole flock; our shepherd only uses the fish it can see.
-- *Measure.* Fraction of the school that reaches the target, time needed, number of groups the school splits into, all against alignment strength. Comparison with the robot groups of Van Havermaet et al.
+- *What changes.* The predator no longer tries to catch fish. It guides the whole school along a track (two straight lines and two half circles) without breaking it apart.
+- *Why it is new.* [Strömbom et al. (2014)](https://doi.org/10.1098/rsif.2014.0719) solved this with a single sheepdog, but their sheep do not align with each other and stop when the dog is far. Fish never stop and align strongly, so the shepherd has to deflect a moving school without making it flee and split. [Van Havermaet et al. (2024)](https://doi.org/10.1038/s41598-024-65894-5) guide simulated fish, but with a ring of many robots. [Shibayama & Kawashima (2026)](https://arxiv.org/abs/2603.28200) guide small groups of 5 to 8 real fish with one virtual agent shown on a screen and trained by reinforcement learning; the guidance gets worse as the group grows, and more agents do not help. In 3D, [Paranjape et al. (2018)](https://doi.org/10.1109/TRO.2018.2853610) keep birds away from an airport with one drone, and [Hoshi et al. (2019)](https://ipsj.ixsq.nii.ac.jp/record/196290/files/IPSJ-Z81-5B-01.pdf) bring 10 to 50 simulated fish to a point with one agent that knows the center of the school. We did not find a study where one agent that only sees part of the school guides hundreds of fish along a path, or that varies the alignment strength across the transition.
+- *How.* The shepherd stays behind the school and only uses the fish it can see and the track. In 2D it aims at the two visible ends of the school in turn, which pushes them back inward (close to the side-to-side rule of [Cai et al., 2023](https://www.mdpi.com/2079-9292/12/2/285)). In 3D it turns around the direction of the push and aims at five sides of the school, one after the other (idea of Paranjape et al.).
+- *Measure.* Laps done in a fixed time, fraction of the school in the lane, fraction of runs where the school splits, all against alignment strength.
 - *Expected.* Near the transition the school responds strongly to a perturbation but stays in one group, so it may be the easiest to steer. A strongly ordered school may resist turning, and a disordered one may split.
 
 | Report | Date | Content | Status | [Milestone](https://github.com/mathieusharp/fish-school-predator-dynamics/milestones) |
 |---|---|---|---|---|
 | 1 | 13 Nov 2026 | Literature review, Python reimplementation, validation against C++, reproduction of the group optimum | Done | Report 1 |
 | 2 | 11 Dec 2026 | Confused predator, in 2D then 3D, attack direction and surface | Done (interception set aside) | Report 2 |
-| 3 | 8 Jan 2027 | Shepherd, final report, video | Next | Report 3 (final) |
+| 3 | 8 Jan 2027 | Shepherd in 2D and 3D, final report, video | In progress | Report 3 (final) |
 
 ## Background
 
@@ -70,7 +70,8 @@ Our reproduction shows two effects. On the ordered side of the transition, the l
 | Bartashevich et al. (2024) | Real attack directions of marlins on sardines: attack direction of our 3D predator |
 | Demšar et al. (2015), Olson et al. (2013) | Predator confusion and composite hunting tactics: basis of our confused predator |
 | McHenry et al. (2019) | Bluefish use deviated pursuit, not interception: why the intercepting predator was set aside |
-| Strömbom et al. (2014) | Single shepherd for sheep: basis of our shepherd |
+| Strömbom et al. (2014), Cai et al. (2023) | Single shepherd for sheep: basis of our 2D shepherd |
+| Paranjape et al. (2018), Hoshi et al. (2019) | Single agent that guides a group in 3D: basis of our 3D shepherd |
 | Van Havermaet et al. (2023, 2024) | Many robots that guide a herd or a fish school: comparison for our shepherd |
 | Shibayama & Kawashima (2026) | One virtual agent that guides a few real fish: the closest single-agent work |
 
@@ -97,6 +98,17 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 - **Confused predator.** Its catch probability is divided by the number of prey near its target (Olson et al., 2013). As expected, the protection moves from the transition toward the dense ordered phase. In 2D this needs a large confusion radius (radius 3: ordered phase 15.6 % below the transition, p = 0.003). In 3D a radius of 1 is already enough, because ordered schools are much denser in 3D: the ordered side catches up with the transition (p = 0.13), and the optimum is weakened but not removed (transition 6 % below the disordered phase, p = 0.052, 240 runs per group).
 - **Limit of the rule.** At radius 3 in 3D the disordered phase is caught least. With 25 to 35 prey around each target, the predator always finds poorly surrounded ones, so the rule no longer separates the phases. We report it as a limit of the confusion rule, not as a result on fish.
 - **Attack direction and surface.** No effect, in 2D and in 3D.
+
+**Report 3: shepherd (in progress).** 40 runs per alignment strength, 2D (top) and 3D (bottom).
+
+![Shepherd in 2D](report/figures/shepherd_2d.png)
+![Shepherd in 3D](report/figures/shepherd_3d.png)
+
+- **One shepherd is enough.** It keeps the school in one group in almost all runs, in 2D and in 3D.
+- **Ordered schools are faster but harder to hold.** A disordered school stays together but moves slowly. Far in the ordered phase, more prey leave the lane, and in 3D the school sometimes stretches and splits.
+- **The transition is a good compromise, not a sharp optimum.** With 200 prey, a school at the transition or just above it stays in one group and follows the track well, at a good speed. With 100 prey in 2D there is no such optimum: the speed keeps increasing with the alignment strength.
+- **The track matters (2D, 200 prey, four alignment strengths).** On a circle and on longer straight lines the trend is the same: a school just above the transition follows the track better than a strongly ordered one. With tight turns (half the radius) this advantage disappears: both leave the lane often, and schools below the transition follow the track best.
+- **Limit.** Part of the speed comes from the school itself: without a shepherd, an ordered school also moves faster than a disordered one.
 
 ## Repository
 
@@ -183,6 +195,20 @@ python3 -m scripts.plot_sweeps --relative --title=3D report/figures/confusion_3d
 ```
 
 `plot_sweeps` also prints the table of each sweep; `python3 -m scripts.plot_angle report/data/angle_3d.jsonl OUT.png` draws the attack direction results.
+
+## Reproducing the shepherd
+
+```bash
+python3 -m scripts.sweep_shepherd results/shepherd_2d_100.jsonl 0:2:0.2 40 N=100         # 2D, 100 prey
+python3 -m scripts.sweep_shepherd results/shepherd_2d_200.jsonl 0:2:0.2 40 N=200         # 2D, 200 prey
+python3 -m scripts.sweep_shepherd results/shepherd_3d_200.jsonl 0:4:0.5 40 dim=3 N=200   # 3D, 200 prey
+python3 -m scripts.sweep_shepherd results/shepherd_2d_circle.jsonl 0.4,0.8,1.2,2 40 N=200 track_straight=0.0 track_radius=65.0   # circle
+python3 -m scripts.sweep_shepherd results/shepherd_2d_tight.jsonl 0.4,0.8,1.2,2 40 N=200 track_radius=20.0     # tight turns
+python3 -m scripts.sweep_shepherd results/shepherd_2d_long.jsonl 0.4,0.8,1.2,2 40 N=200 track_straight=200.0   # long straight lines
+python3 -m scripts.plot_shepherd results/shepherd_2d.png results/shepherd_2d_100.jsonl results/shepherd_2d_200.jsonl
+python3 -m scripts.plot_shepherd results/shepherd_3d.png results/shepherd_3d_200.jsonl
+python3 -m scripts.animate_shepherd_3d                                                   # writes results/shepherd_3d.mp4
+```
 
 ## Running the original C++ code
 

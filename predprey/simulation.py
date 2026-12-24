@@ -239,19 +239,15 @@ def iid(pos):
     return pdist(pos).mean()
 
 
-def simulate(p=None, seed=None):
-    """Runs one simulation: equilibration, then attack. Returns a dict of results.
+def equilibrate(p, rng):
+    """School left alone for p.pred_time, restarted if it has split (C++: MinCluster).
 
-    With p.control, the same school is also attacked without fleeing (control school of
-    the paper, issue #4); its kills are in result["kills_nf"].
+    Returns pos, u, alg, the indices of the largest cluster and its heading (not normalized),
+    summed over the last p.pred_memory time units.
     """
-    p = p or Params()
-    seq = np.random.SeedSequence(seed)
-    rng = np.random.default_rng(seq)  # same stream as default_rng(seed)
     n_memory = round((p.pred_time - p.pred_memory) / p.dt)
     n_pred = round(p.pred_time / p.dt)
 
-    # EQUILIBRATION, restarted if the school has split (C++: MinCluster)
     alg = alignment_strengths(p, rng)
     best = None
     for _ in range(p.max_restarts):
@@ -268,6 +264,19 @@ def simulate(p=None, seed=None):
         if len(cluster) >= p.min_cluster * p.N:
             break
     pos, u, cluster, heading = best
+    return pos, u, alg, cluster, heading
+
+
+def simulate(p=None, seed=None):
+    """Runs one simulation: equilibration, then attack. Returns a dict of results.
+
+    With p.control, the same school is also attacked without fleeing (control school of
+    the paper, issue #4); its kills are in result["kills_nf"].
+    """
+    p = p or Params()
+    seq = np.random.SeedSequence(seed)
+    rng = np.random.default_rng(seq)  # same stream as default_rng(seed)
+    pos, u, alg, cluster, heading = equilibrate(p, rng)
     polarization_start = polarization(u[cluster])
     nn_distance_start = nn_distance(pos[cluster])
     iid_start = iid(pos[cluster])

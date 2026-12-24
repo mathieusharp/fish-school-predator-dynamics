@@ -54,6 +54,31 @@ class Params:
     surface_depth: float = 2.0  # from the highest prey to the surface when the predator appears
     pred_below: bool = False  # with a surface: the predator attacks from straight below
 
+    # shepherd (after Strombom et al., 2014), see shepherd.py
+    shep_speed: float = 2.0  # maximum speed, same as the predator; it can slow down
+    # distance it keeps to the prey it sees. Too close, the school opens around it and splits
+    # (always at 5, sometimes at 15)
+    shep_distance: float = 22.0
+    # it goes back and forth between the two sides of the school, this angle away from straight behind
+    # (0: stays behind). Pushed from behind only, the school spreads into a line across its path
+    shep_weave: float = np.pi / 3
+    # 3D: it turns around the school instead, and aims at its ends one after the other, each
+    # shep_turn further around the push. 144 degrees: 5 ends, visited as when drawing a star
+    # (Paranjape et al., 2018, use 5 points). With only two opposite ends, the school splits
+    shep_turn: float = np.deg2rad(144)
+    shep_distance_3d: float = 30.0  # at 22, an ordered school stretches into a line
+    shep_weave_3d: float = np.pi / 4
+    target_distance: float = 100.0  # from the center of the school when the shepherd appears
+    target_angle: float = np.pi / 2  # direction of the target relative to the school heading
+    target_radius: float = 10.0
+    track: bool = False  # follow a running track (two straights, two half circles), not one target
+    track_straight: float = 80.0
+    track_radius: float = 40.0
+    track_width: float = 15.0  # half-width of the lane
+    track_ahead: float = 35.0  # the shepherd aims this far ahead of the prey it sees
+    track_laps: float = 1.0
+    shep_time: float = 300.0  # the run stops earlier if the school center reaches the target
+
     # clusters
     cludist: float = 6.0  # two prey closer than this are in the same cluster
 
