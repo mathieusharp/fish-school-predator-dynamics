@@ -15,6 +15,7 @@ more than once, so that they can be compared. Each line has, over the run:
     length      mean length of the school (4 standard deviations along its longest axis)
     length_end  same, at the end: a school that stretches is about to split
     laps        progress along the track, in laps
+    speed       mean speed of the center of the school (length of its path / time)
     polarization_start, polarization_end
 """
 
@@ -45,6 +46,8 @@ def run(args):
         in_lane.append((track.query(pos)[0] < p.track_width).mean())
         group.append(np.bincount(cluster_labels(pos, p.cludist)).max() / len(pos))
         length.append(4 * np.sqrt(np.linalg.eigvalsh(np.cov(pos.T))[-1]))
+    centers = r["prey_pos"][::5].mean(axis=1)
+    speed = np.linalg.norm(np.diff(centers, axis=0), axis=1).mean()
     return {
         **extra,
         "alg_strength": alg,
@@ -55,6 +58,7 @@ def run(args):
         "length": float(np.mean(length)),
         "length_end": float(length[-1]),
         "laps": float(r["laps"]),
+        "speed": float(speed),
         "polarization_start": float(polarization(r["prey_u"][0])),
         "polarization_end": float(r["polarization_end"]),
     }

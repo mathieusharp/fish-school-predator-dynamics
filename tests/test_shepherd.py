@@ -1,5 +1,7 @@
 """Tests of the shepherd. Run from the repository root: python3 -m pytest"""
 
+from dataclasses import replace
+
 import numpy as np
 
 from predprey.geometry import norm, unit, voronoi_neighbours
@@ -35,6 +37,18 @@ def test_simulate_shepherd_is_reproducible():
     assert np.array_equal(a["prey_pos"], b["prey_pos"])
     assert np.array_equal(a["shep_pos"], b["shep_pos"])
     assert 0 < a["cohesion"] <= 1
+
+
+def test_control_school_does_not_see_the_shepherd():
+    p = Params(N=60, pred_time=5, shep_time=5)
+    control = replace(p, shepherd=False)
+    a, b = simulate_shepherd(p, seed=1), simulate_shepherd(control, seed=1)
+    assert np.array_equal(a["prey_pos"][0], b["prey_pos"][0])
+    assert not np.array_equal(a["prey_pos"][-1], b["prey_pos"][-1])
+    # a shepherd that comes closer changes nothing for the control school
+    c = simulate_shepherd(replace(control, shep_distance=10.0), seed=1)
+    assert not np.array_equal(b["shep_pos"], c["shep_pos"])
+    assert np.array_equal(b["prey_pos"], c["prey_pos"])
 
 
 def test_track_is_closed_and_regular():

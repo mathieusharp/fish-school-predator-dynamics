@@ -183,7 +183,7 @@ def simulate_shepherd(p=None, seed=None):
                 reached = norm(pos.mean(axis=0) - target) < p.target_radius
             if reached:
                 break
-        pos, u = prey_step(pos, u, alg, p, rng, x)
+        pos, u = prey_step(pos, u, alg, p, rng, x if p.shepherd else None)
         seen = pos[voronoi_neighbours(pos, x)]
         if p.track:  # progress of the prey it sees along the track: closest point just ahead
             center = guess_center(x, seen)

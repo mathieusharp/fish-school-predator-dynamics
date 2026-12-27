@@ -55,6 +55,7 @@ class Params:
     pred_below: bool = False  # with a surface: the predator attacks from straight below
 
     # shepherd (after Strombom et al., 2014), see shepherd.py
+    shepherd: bool = True  # False: control school, the prey do not see the shepherd
     shep_speed: float = 2.0  # maximum speed, same as the predator; it can slow down
     # distance it keeps to the prey it sees. Too close, the school opens around it and splits
     # (always at 5, sometimes at 15)
