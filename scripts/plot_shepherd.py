@@ -1,11 +1,12 @@
 """Figure of the shepherd sweep: how the alignment strength changes the guiding of the school.
 
 Usage, from the repository root:
-    python3 -m scripts.plot_shepherd OUT.png [LABEL=]SWEEP.jsonl [[LABEL=]SWEEP2.jsonl]
+    python3 -m scripts.plot_shepherd [--speed] OUT.png [LABEL=]SWEEP.jsonl [[LABEL=]SWEEP2.jsonl]
 
 Each SWEEP.jsonl is written by scripts/sweep_shepherd.py; its default label is the school size. Bars are 95 %
 confidence intervals over runs. A school has split if its largest group holds less than 90 % of
-the prey at the end.
+the prey at the end. With --speed, the first panel is the speed of the school instead of the laps,
+to compare with the control school without shepherd.
 """
 
 import json
@@ -46,7 +47,11 @@ PANELS = [
 ]
 
 if __name__ == "__main__":
-    out_file, sweeps = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    if args[0] == "--speed":
+        args = args[1:]
+        PANELS[0] = ("speed", mean_ci, "Speed of the school")
+    out_file, sweeps = args[0], args[1:]
     fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4), facecolor=SURFACE)
     transition = PAPER_TRANSITION
     for sweep, color, marker, shift in zip(
