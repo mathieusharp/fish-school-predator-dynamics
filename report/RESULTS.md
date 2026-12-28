@@ -300,6 +300,21 @@ A_NV rises by 40 % from the disordered to the ordered phase, but mean(1/A) stays
 - **Limit: the shepherd can split an ordered school.** In 3D at μ_alg 4, the school splits in 5 runs out of 40 with the shepherd and in none without it, so the splits come from the shepherd and not from the school itself.
 - The disordered school stays in the lane without a shepherd (0.96 in 2D at μ_alg 0.4) only because it almost does not move.
 
+### Size of the school in 2D (#18)
+
+Same sweep with 400 prey, the school size of reports 1 and 2, with and without the shepherd (`data/shepherd_2d_400_speed.jsonl`, `data/shepherd_2d_400_control.jsonl`, 40 runs per alignment strength, code 1c48986), compared with 100 prey (`data/shepherd_2d_100.jsonl`) and 200 prey (`data/shepherd_2d_200_speed.jsonl`). Figures `figures/shepherd_2d_size.png` and `figures/shepherd_control_2d_400.png`. Groups of report 2: transition = μ_alg 0.8 and 1.0, ordered = 1.4 and 1.6 (80 runs each, Welch t-test, p not corrected).
+
+| prey | laps, transition | laps, ordered | p | in lane, transition | in lane, ordered | p |
+|---|---|---|---|---|---|---|
+| 100 | 1.044 | 1.147 | < 0.001 | 0.93 | 0.93 | 0.23 |
+| 200 | 0.917 | 1.029 | < 0.001 | 0.89 | 0.83 | < 0.001 |
+| 400 | 0.776 | 0.702 | 0.049 | 0.74 | 0.54 | < 0.001 |
+
+- **The larger the school, the better the transition compared with the ordered school.** The ordered school does more laps with 100 and 200 prey, but fewer with 400. This last difference is weak (p = 0.049).
+- **The clear effect is on the lane**: no difference with 100 prey, 0.89 against 0.83 with 200, 0.74 against 0.54 with 400.
+- **The control gives the same result as with 200 prey**: with 400 prey the shepherd makes the school 2.6 times faster at μ_alg 0.4, and does not make it faster from 1.2.
+- **Limit:** the settings of the shepherd and the width of the lane are the same for the three sizes, so a large school is also harder to guide for this reason.
+
 ## To do
 
 - **Optional:** information transfer of Fig 2B.
