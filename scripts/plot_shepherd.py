@@ -3,10 +3,11 @@
 Usage, from the repository root:
     python3 -m scripts.plot_shepherd [--speed] OUT.png [LABEL=]SWEEP.jsonl [[LABEL=]SWEEP2.jsonl ...]
 
-Each SWEEP.jsonl is written by scripts/sweep_shepherd.py; its default label is the school size. Bars are 95 %
-confidence intervals over runs. A school has split if its largest group holds less than 90 % of
+Each SWEEP.jsonl is written by scripts/sweep_shepherd.py; its default label is the
+school size. Bands are 95 % confidence intervals over runs. A school has split if its largest group holds less than 90 % of
 the prey at the end. With --speed, the first panel is the speed of the school instead of the laps,
-to compare with the control school without shepherd. Three sweeps at most.
+to compare with the control school without shepherd. Same style as the
+figures of the reports; a .pdf is also written next to OUT.png.
 """
 
 import json
@@ -22,7 +23,11 @@ import numpy as np  # noqa: E402
 from scipy.stats import binomtest  # noqa: E402
 
 from predprey.params import Params  # noqa: E402
-from scripts.plot_sweep import BLUE, INK, MUTED, ORANGE, PAPER_TRANSITION, SURFACE, style  # noqa: E402
+from scripts.plot_sweep import PAPER_TRANSITION  # noqa: E402
+
+# same style as the figures of the reports (importing report_figures also sets its fonts)
+from scripts.plot_sweeps import COLORS  # noqa: E402
+from scripts.report_figures import GRID, INK, MAGENTA  # noqa: E402
 from scripts.sweep_shepherd import SETTING  # noqa: E402
 
 
@@ -40,24 +45,21 @@ def split_ci(values):
 
 TRANSITION_3D = 1.75  # 400 prey, no shepherd
 
-GREEN = "#009e73"  # third sweep
 PANELS = [
-    ("laps", mean_ci, "Laps done"),
-    ("in_lane", mean_ci, "Fraction of prey in the lane"),
-    ("group_end", split_ci, "Fraction of runs where\nthe school splits"),
+    ("laps", mean_ci, "Laps done", "laps"),
+    ("in_lane", mean_ci, "Prey in the lane", "fraction"),
+    ("group_end", split_ci, "Runs where the school splits", "fraction"),
 ]
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[0] == "--speed":
         args = args[1:]
-        PANELS[0] = ("speed", mean_ci, "Speed of the school")
+        PANELS[0] = ("speed", mean_ci, "Speed of the school", "speed")
     out_file, sweeps = args[0], args[1:]
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4), facecolor=SURFACE)
-    transition = PAPER_TRANSITION
-    for sweep, color, marker, shift in zip(
-        sweeps, (BLUE, ORANGE, GREEN), "os^", (-0.012, 0.012, 0), strict=False
-    ):
+    fig, axes = plt.subplots(3, 1, figsize=(2.7, 3.6), sharex=True)
+    dim = 2
+    for sweep, color in zip(sweeps, COLORS, strict=False):
         label, _, path = sweep.rpartition("=")
         runs = defaultdict(list)
         for line in open(path):
@@ -65,24 +67,44 @@ if __name__ == "__main__":
             runs[r["alg_strength"]].append(r)
         algs = np.array(sorted(runs))
         label = label or f"{r.get('N', SETTING['N'])} prey"
-        if r.get("dim", 2) == 3:
-            transition = TRANSITION_3D
-        for ax, (key, summary, _) in zip(axes, PANELS, strict=True):
+        dim = r.get("dim", 2)
+        for ax, (key, summary, _, _) in zip(axes, PANELS, strict=True):
             y, low, high = np.array([summary([r[key] for r in runs[a]]) for a in algs]).T
-            ax.errorbar(
-                algs + shift, y, [low, high], color=color, marker=marker, ms=5, lw=1.8,
-                elinewidth=1, label=label,
-            )  # fmt: skip
-    for ax, (_, _, ylabel) in zip(axes, PANELS, strict=True):
-        style(ax, ylabel)
-        ax.axvline(transition, color=MUTED, lw=1, ls=":")
-        ax.set_xlabel("Alignment strength", color=MUTED)
-        ax.set_ylim(0, None)
-    axes[1].set_ylim(0, 1.02)
-    axes[2].set_ylim(-0.02, 1)
-    axes[2].text(transition + 0.04, 0.93, "order transition\n(400 prey, no shepherd)",
-                 color=MUTED, fontsize=7.5, va="center")  # fmt: skip
-    axes[0].legend(frameon=False, labelcolor=INK, fontsize=8, loc="lower right")
-    fig.tight_layout()
+            ax.plot(algs, y, color=color, marker="o", ms=2.5, lw=1.5, label=label)
+            ax.fill_between(algs, y - low, y + high, color=color, alpha=0.18, lw=0)
+    transition = TRANSITION_3D if dim == 3 else PAPER_TRANSITION
+    for ax, (_, _, title, ylabel) in zip(axes, PANELS, strict=True):
+        ax.set_title(title, loc="left", color=INK, fontweight="bold")
+        ax.set_ylabel(ylabel)
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.set_axisbelow(True)
+        ax.axvline(transition, color=MAGENTA, lw=1, ls="-.", zorder=0)
+    axes[0].set_ylim(0, None)
+    axes[1].set_ylim(0, 1.05)
+    axes[2].set_ylim(-0.015, 0.5)  # splits are rare: same zoomed scale on all the figures
+    axes[2].text(
+        transition,
+        0.95,
+        "transition ",
+        color=MAGENTA,
+        transform=axes[2].get_xaxis_transform(),
+        ha="right",
+        va="top",
+    )
+    axes[2].set_xlabel(r"alignment strength $\mu_\mathrm{alg}$")
+    # in the last panel, above the curves, where it is empty
+    axes[2].legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="upper right",
+        frameon=False,
+        fontsize=6,
+        handlelength=1.2,
+        handletextpad=0.4,
+        labelspacing=0.2,
+        borderaxespad=0.2,
+    )
+    fig.suptitle(f"{dim}D", color=INK, fontweight="bold", fontsize=9)
+    fig.tight_layout(pad=0.3)
     os.makedirs(os.path.dirname(out_file) or ".", exist_ok=True)
     fig.savefig(out_file, dpi=200)
+    fig.savefig(os.path.splitext(out_file)[0] + ".pdf")

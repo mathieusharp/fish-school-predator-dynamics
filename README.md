@@ -99,10 +99,9 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 - **Limit of the rule.** At radius 3 in 3D the disordered phase is caught least. With 25 to 35 prey around each target, the predator always finds poorly surrounded ones, so the rule no longer separates the phases. We report it as a limit of the confusion rule, not as a result on fish.
 - **Attack direction and surface.** No effect, in 2D and in 3D.
 
-**Report 3: shepherd (in progress).** 40 runs per alignment strength, 2D (top) and 3D (bottom).
+**Report 3: shepherd (in progress).** 40 runs per alignment strength, 2D (left) and 3D (right).
 
-![Shepherd in 2D](report/figures/shepherd_2d.png)
-![Shepherd in 3D](report/figures/shepherd_3d.png)
+<p align="center"><img src="report/figures/shepherd_2d.png" width="49%" alt="Shepherd in 2D"> <img src="report/figures/shepherd_3d.png" width="49%" alt="Shepherd in 3D"></p>
 
 - **One shepherd is enough.** It keeps the school in one group in almost all runs, in 2D and in 3D.
 - **Ordered schools are faster but harder to hold.** A disordered school stays together but moves slowly. Far in the ordered phase, more prey leave the lane, and in 3D the school sometimes stretches and splits.
