@@ -315,6 +315,32 @@ Same sweep with 400 prey, the school size of reports 1 and 2, with and without t
 - **The control gives the same result as with 200 prey**: with 400 prey the shepherd makes the school 2.6 times faster at μ_alg 0.4, and does not make it faster from 1.2.
 - **Limit:** the settings of the shepherd and the width of the lane are the same for the three sizes, so a large school is also harder to guide for this reason.
 
+### Comparison with earlier work (#18)
+
+The numbers of the papers have to be checked in the papers before quoting them (Hoshi et al. is in Japanese).
+
+| | School | Guide | What it knows | Task |
+|---|---|---|---|---|
+| Hoshi et al. (2019) | 10 to 50 fish, 3D | 1 | center of the school, farthest fish | bring the school to a point |
+| Paranjape et al. (2018) | 5 and 16 birds in simulation, 3D | 1 drone | center and speed of the flock, birds near the drone | push the flock out of a zone |
+| Van Havermaet et al. (2024) | 30 and 60 fish, 2D | 20 and 40 robots | fish, robots and path near each robot | keep the group between two lines |
+| Ours | 100 to 400 fish, 2D and 3D | 1 | the fish it sees (Voronoi neighbours), the track | follow a track |
+
+- **Hoshi et al.: same trend.** Their disordered schools are always guided, and the 4 failures are all with aligned schools of more than 41 fish. In our 2D sweeps the ordered schools also leave the lane more with 200 and 400 prey, and in 3D only ordered schools split (5 runs out of 40 at μ_alg 4). But they measure if all the fish arrive at the point, and we measure the time in the lane, so we only compare the trend.
+- **Van Havermaet et al.: same problems, but we only use one shepherd.** Their group leaves the path in sharp turns and when it swims faster. We have the same: with turns two times tighter, the fraction of prey in the lane goes from 0.87 to 0.59 (200 prey, μ_alg 1.2, `data/shepherd_2d_200.jsonl` and `data/shepherd_2d_tight.jsonl`), and our ordered schools are the fastest ones and the hardest to keep in the lane in 2D. Their robots do better on a wide path, where all the fish stay inside after some time. With one shepherd and 400 prey, we only keep 0.74 of the prey in the lane at the transition.
+- **Paranjape et al.: only the idea.** Our 3D shepherd uses their 5 points around the flock, one after the other. Their flocks are too small to compare the numbers.
+
+### Limits of the shepherd (#18)
+
+- **One flee rule.** The prey always flee straight away from the shepherd, with the same strength.
+- **No maximum distance.** The Voronoi neighbours of the shepherd flee even if it is far away. A real fish would not see it.
+- **Same settings for all the sizes.** The distance and the angle of the shepherd were chosen on a few alignment strengths. With other settings, the ordered or the large schools could be easier to guide.
+- **The shepherd has an advantage:** it knows the track and it is two times faster than the prey.
+- **One noise level** (D = 0.5), and no obstacle on the track.
+- **Only simulations.** We do not compare with real fish.
+
+**For the report.** We did not find a study with one shepherd that only sees a part of a large school and where the alignment strength changes across the transition, so this is our contribution. Earlier work goes in the same direction: aligned and fast groups are harder to guide. To quote with the limits above, mainly the same settings for all the sizes.
+
 ## To do
 
 - **Optional:** information transfer of Fig 2B.
