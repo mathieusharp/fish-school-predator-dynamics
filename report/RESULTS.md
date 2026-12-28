@@ -279,6 +279,27 @@ A_NV rises by 40 % from the disordered to the ordered phase, but mean(1/A) stays
 - **Interception set aside (#12, #13).** Announced in report 1, so the report must say why: pursuit predators among fish do not seem to intercept. Bluefish use deviated pursuit rather than parallel navigation (McHenry, Johansen, Soto, Free, Paley & Liao 2019, The pursuit strategy of predatory bluefish (*Pomatomus saltatrix*), Proc. R. Soc. B 286(1897):20182934, doi 10.1098/rspb.2018.2934; not yet in `references.bib`). The combination of both changes planned in report 1 falls with it.
 - **Limits.** One noise level (D = 0.5). Escape ratio still noisy with 40 runs per point (report 1 asked for more), and only 20 runs per point for attack direction and surface. Confusion rule of Olson et al. adapted to a continuous catch probability; attack rate tripled for radius 3 (comparison on shapes only). In 3D at radius 1 the optimum is weakened rather than removed (6.0 % below the disordered side, p = 0.052 over 240 runs per group; no longer separable from the ordered side, p = 0.13); the apparent move to the ordered phase seen with 40 runs per point did not survive 80. Radius 3 in 3D is a limit of the confusion rule, not a result on the school (see the 3D confusion entry). The 3D transition is not comparable at equal μ_alg with 2D (neighbour counter, see the 3D entry). Attacks from above, announced in report 1, were not run.
 
+## Report 3: shepherd
+
+### Control school without shepherd (#18)
+
+200 prey, 40 runs per alignment strength, same seeds with and without the shepherd (`shepherd=false`: the prey do not see it). 2D: μ_alg 0 to 2 by 0.2 (`data/shepherd_2d_200_speed.jsonl`, `data/shepherd_2d_200_control.jsonl`, code cfe8dd7). 3D: μ_alg 0 to 4 by 0.5 (`data/shepherd_3d_200_speed.jsonl`, `data/shepherd_3d_200_control.jsonl`, code 94aa125). Speed: length of the path of the school center / time (1 = speed of one prey). Figures `figures/shepherd_control_2d.png` and `figures/shepherd_control_3d.png` (`python3 -m scripts.plot_shepherd --speed OUT.png "with shepherd=SWEEP.jsonl" "without shepherd=CONTROL.jsonl"`).
+
+| | μ_alg | speed with | speed without | in lane with | in lane without |
+|---|---|---|---|---|---|
+| 2D | 0.4 | 0.278 | 0.101 | 0.91 | 0.96 |
+| 2D | 0.8 | 0.616 | 0.346 | 0.91 | 0.42 |
+| 2D | 1.4 | 0.819 | 0.815 | 0.86 | 0.18 |
+| 2D | 2.0 | 0.871 | 0.875 | 0.71 | 0.15 |
+| 3D | 1.0 | 0.538 | 0.097 | 0.98 | 1.00 |
+| 3D | 2.0 | 0.730 | 0.460 | 0.99 | 0.15 |
+| 3D | 4.0 | 0.850 | 0.818 | 0.92 | 0.11 |
+
+- **Below the transition, the shepherd makes the school faster**: 2.8 times in 2D (μ_alg 0.4) and 5.5 times in 3D (μ_alg 1.0). The prey flee in the same direction, so the school becomes more ordered.
+- **Above the transition, it mostly guides the school.** The speed is almost the same with and without it (0.871 and 0.875 in 2D at μ_alg 2, 0.850 and 0.818 in 3D at μ_alg 4), but the school stays in the lane: 71 % of the prey against 15 % in 2D, 92 % against 11 % in 3D.
+- **Limit: the shepherd can split an ordered school.** In 3D at μ_alg 4, the school splits in 5 runs out of 40 with the shepherd and in none without it, so the splits come from the shepherd and not from the school itself.
+- The disordered school stays in the lane without a shepherd (0.96 in 2D at μ_alg 0.4) only because it almost does not move.
+
 ## To do
 
 - **Optional:** information transfer of Fig 2B.
