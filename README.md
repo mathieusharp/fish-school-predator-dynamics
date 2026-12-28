@@ -99,15 +99,16 @@ All numbers, tests and the command of each sweep are in [`report/RESULTS.md`](re
 - **Limit of the rule.** At radius 3 in 3D the disordered phase is caught least. With 25 to 35 prey around each target, the predator always finds poorly surrounded ones, so the rule no longer separates the phases. We report it as a limit of the confusion rule, not as a result on fish.
 - **Attack direction and surface.** No effect, in 2D and in 3D.
 
-**Report 3: shepherd (in progress).** 40 runs per alignment strength, 2D (left) and 3D (right).
+**Report 3: shepherd (in progress).** 40 runs per alignment strength, 2D with 100, 200 and 400 prey (left) and 3D with 200 prey (right).
 
-<p align="center"><img src="report/figures/shepherd_2d.png" width="49%" alt="Shepherd in 2D"> <img src="report/figures/shepherd_3d.png" width="49%" alt="Shepherd in 3D"></p>
+<p align="center"><img src="report/figures/shepherd_2d_size.png" width="49%" alt="Shepherd in 2D"> <img src="report/figures/shepherd_3d.png" width="49%" alt="Shepherd in 3D"></p>
 
-- **One shepherd is enough.** It keeps the school in one group in almost all runs, in 2D and in 3D.
+- **One shepherd is enough.** It keeps the school in one group in most runs, in 2D and in 3D (worst case: 7 splits in 40 runs, with 400 prey just above the transition).
 - **Ordered schools are faster but harder to hold.** A disordered school stays together but moves slowly. Far in the ordered phase, more prey leave the lane, and in 3D the school sometimes stretches and splits.
-- **The transition is a good compromise, not a sharp optimum.** With 200 prey, a school at the transition or just above it stays in one group and follows the track well, at a good speed. With 100 prey in 2D there is no such optimum: the speed keeps increasing with the alignment strength.
+- **The transition is a good compromise, mainly for large schools (2D).** With 100 prey, the ordered school does more laps and stays in the lane as well as the school at the transition. With 200 prey, it still does more laps but leaves the lane more. With 400 prey, the transition is better: 74 % of the prey are in the lane against 54 % for the ordered school (p < 0.001). It also does more laps, but this difference is weak (p = 0.049).
+- **What the shepherd really does.** We compare with the same school without a shepherd. Below the transition, the shepherd makes the school faster (2.8 times in 2D and 5.5 times in 3D). Above it, the school swims almost as fast alone, and the shepherd mostly guides it: 71 % of the prey are in the lane against 15 % without it (2D, 200 prey, alignment strength 2).
 - **The track matters (2D, 200 prey, four alignment strengths).** On a circle and on longer straight lines the trend is the same: a school just above the transition follows the track better than a strongly ordered one. With tight turns (half the radius) this advantage disappears: both leave the lane often, and schools below the transition follow the track best.
-- **Limit.** Part of the speed comes from the school itself: without a shepherd, an ordered school also moves faster than a disordered one.
+- **Limits.** The prey react to the shepherd at any distance, and its settings are the same for the three school sizes, so a large school is also harder to guide for this reason. The other limits and the comparison with earlier work are in [`RESULTS.md`](report/RESULTS.md).
 
 ## Repository
 
@@ -200,14 +201,24 @@ python3 -m scripts.plot_sweeps --relative --title=3D report/figures/confusion_3d
 ```bash
 python3 -m scripts.sweep_shepherd results/shepherd_2d_100.jsonl 0:2:0.2 40 N=100         # 2D, 100 prey
 python3 -m scripts.sweep_shepherd results/shepherd_2d_200.jsonl 0:2:0.2 40 N=200         # 2D, 200 prey
+python3 -m scripts.sweep_shepherd results/shepherd_2d_400.jsonl 0:2:0.2 40 N=400         # 2D, 400 prey
 python3 -m scripts.sweep_shepherd results/shepherd_3d_200.jsonl 0:4:0.5 40 dim=3 N=200   # 3D, 200 prey
 python3 -m scripts.sweep_shepherd results/shepherd_2d_circle.jsonl 0.4,0.8,1.2,2 40 N=200 track_straight=0.0 track_radius=65.0   # circle
 python3 -m scripts.sweep_shepherd results/shepherd_2d_tight.jsonl 0.4,0.8,1.2,2 40 N=200 track_radius=20.0     # tight turns
 python3 -m scripts.sweep_shepherd results/shepherd_2d_long.jsonl 0.4,0.8,1.2,2 40 N=200 track_straight=200.0   # long straight lines
-python3 -m scripts.plot_shepherd results/shepherd_2d.png results/shepherd_2d_100.jsonl results/shepherd_2d_200.jsonl
+python3 -m scripts.plot_shepherd results/shepherd_2d.png results/shepherd_2d_100.jsonl results/shepherd_2d_200.jsonl results/shepherd_2d_400.jsonl
 python3 -m scripts.plot_shepherd results/shepherd_3d.png results/shepherd_3d_200.jsonl
 python3 -m scripts.animate_shepherd_3d                                                   # writes results/shepherd_3d.mp4
 ```
+
+Control school without shepherd: add `shepherd=false` to a sweep. With `--speed`, the figure shows the speed of the school instead of the laps:
+
+```bash
+python3 -m scripts.sweep_shepherd results/shepherd_2d_200_control.jsonl 0:2:0.2 40 N=200 shepherd=false
+python3 -m scripts.plot_shepherd --speed results/shepherd_control_2d.png "with shepherd=results/shepherd_2d_200.jsonl" "without shepherd=results/shepherd_2d_200_control.jsonl"
+```
+
+The sweep with 400 prey takes about 4 h on a desktop computer, and its control as long. The data used for the figures are in `report/data/` (`shepherd_*_speed.jsonl` and `shepherd_*_control.jsonl`).
 
 ## Running the original C++ code
 
